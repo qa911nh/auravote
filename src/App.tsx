@@ -3,7 +3,10 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import Dashboard from "./pages/Dashboard";
+import EventAdmin from "./pages/EventAdmin";
+import JoinEvent from "./pages/JoinEvent";
+import AudienceView from "./pages/AudienceView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -15,8 +18,10 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/event/:eventId" element={<EventAdmin />} />
+          <Route path="/join" element={<JoinEvent />} />
+          <Route path="/audience/:eventCode" element={<AudienceView />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
