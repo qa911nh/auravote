@@ -1,0 +1,88 @@
+import { useState } from "react";
+import Header from "@/components/Header";
+import EventCard from "@/components/EventCard";
+import CreateEventDialog from "@/components/CreateEventDialog";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { mockEvents } from "@/lib/mock-data";
+import type { Event } from "@/lib/types";
+
+const Dashboard = () => {
+  const [events, setEvents] = useState<Event[]>(mockEvents);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const handleCreated = (event: Event) => {
+    setEvents((prev) => [event, ...prev]);
+  };
+
+  const liveEvents = events.filter((e) => e.status === "live");
+  const endedEvents = events.filter((e) => e.status === "ended");
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <main className="mx-auto max-w-6xl px-6 py-8">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Your Events</h1>
+            <p className="mt-1 text-muted-foreground">
+              Manage your live Q&A and polling sessions
+            </p>
+          </div>
+          <Button onClick={() => setDialogOpen(true)} size="lg">
+            <Plus className="h-4 w-4" />
+            New Event
+          </Button>
+        </div>
+
+        {liveEvents.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Live Now
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {liveEvents.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {endedEvents.length > 0 && (
+          <section>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Past Events
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {endedEvents.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {events.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <p className="text-lg font-medium text-muted-foreground">No events yet</p>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Create your first event to start collecting questions
+            </p>
+            <Button onClick={() => setDialogOpen(true)}>
+              <Plus className="h-4 w-4" />
+              Create Event
+            </Button>
+          </div>
+        )}
+      </main>
+
+      <CreateEventDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onCreated={handleCreated}
+      />
+    </div>
+  );
+};
+
+export default Dashboard;
