@@ -11,12 +11,12 @@ import { useAdmin } from "@/contexts/AdminContext";
 
 const Dashboard = () => {
   const { isAdmin } = useAdmin();
+  const [events, setEvents] = useState<Event[]>(mockEvents);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   if (!isAdmin) {
     return <Navigate to="/" replace />;
   }
-  const [events, setEvents] = useState<Event[]>(mockEvents);
-  const [dialogOpen, setDialogOpen] = useState(false);
 
   const handleCreated = (event: Event) => {
     setEvents((prev) => [event, ...prev]);
