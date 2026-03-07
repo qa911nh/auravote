@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Navigate } from "react-router-dom";
 import Header from "@/components/Header";
 import EventCard from "@/components/EventCard";
 import CreateEventDialog from "@/components/CreateEventDialog";
@@ -6,10 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { mockEvents } from "@/lib/mock-data";
 import type { Event } from "@/lib/types";
+import { useAdmin } from "@/contexts/AdminContext";
 
 const Dashboard = () => {
+  const { isAdmin } = useAdmin();
   const [events, setEvents] = useState<Event[]>(mockEvents);
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleCreated = (event: Event) => {
     setEvents((prev) => [event, ...prev]);
