@@ -37,6 +37,7 @@ const AudienceView = () => {
   const [votedQuestions, setVotedQuestions] = useState<Set<string>>(new Set());
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
+  const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
 
   const voterId = getVoterId();
 
