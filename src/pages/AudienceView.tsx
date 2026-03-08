@@ -238,14 +238,16 @@ const AudienceView = () => {
                   <Input
                     placeholder="Your name (optional)"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => setName(e.target.value.slice(0, 50))}
+                    maxLength={50}
                     className="text-sm"
                   />
                   <div className="flex gap-2">
                     <Input
                       placeholder="Type your question…"
                       value={newQuestion}
-                      onChange={(e) => setNewQuestion(e.target.value)}
+                      onChange={(e) => setNewQuestion(e.target.value.slice(0, 150))}
+                      maxLength={150}
                       onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()}
                     />
                     <Button size="icon" onClick={handleSubmitQuestion} disabled={!newQuestion.trim()}>

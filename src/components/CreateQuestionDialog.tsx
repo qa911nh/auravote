@@ -67,7 +67,8 @@ const CreateQuestionDialog = ({ open, onOpenChange, eventId, onCreated }: Create
               id="question-text"
               placeholder="Type the question here…"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => setText(e.target.value.slice(0, 150))}
+              maxLength={150}
               rows={3}
             />
           </div>
@@ -77,7 +78,8 @@ const CreateQuestionDialog = ({ open, onOpenChange, eventId, onCreated }: Create
               id="author-name"
               placeholder="Anonymous"
               value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
+              onChange={(e) => setAuthorName(e.target.value.slice(0, 50))}
+              maxLength={50}
             />
           </div>
         </div>
