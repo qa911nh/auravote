@@ -104,6 +104,11 @@ export async function updateQuestion(
   if (error) throw error;
 }
 
+export async function deleteQuestion(id: string): Promise<void> {
+  const { error } = await db.from("questions").delete().eq("id", id);
+  if (error) throw error;
+}
+
 // ─── Question Votes ───
 
 export async function toggleQuestionVote(questionId: string, voterId: string): Promise<boolean> {

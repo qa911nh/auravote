@@ -1,11 +1,23 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import CreatePollDialog from "@/components/CreatePollDialog";
+import CreateQuestionDialog from "@/components/CreateQuestionDialog";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   MessageSquare,
   BarChart3,
@@ -17,6 +29,7 @@ import {
   Pause,
   Play,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -26,6 +39,7 @@ import {
   fetchPolls,
   updateEventStatus,
   updateQuestion,
+  deleteQuestion,
 } from "@/lib/supabase-helpers";
 
 const EventAdmin = () => {
@@ -35,6 +49,7 @@ const EventAdmin = () => {
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
+  const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
   useEffect(() => {
     if (!eventId) return;
     Promise.all([
@@ -66,6 +81,16 @@ const EventAdmin = () => {
       toast.success(next === "paused" ? "Event paused" : "Event resumed");
     } catch {
       toast.error("Failed to update event status");
+    }
+  };
+
+  const handleDeleteQuestion = async (id: string) => {
+    try {
+      await deleteQuestion(id);
+      setQuestions((prev) => prev.filter((q) => q.id !== id));
+      toast.success("Question deleted");
+    } catch {
+      toast.error("Failed to delete question");
     }
   };
 
@@ -157,6 +182,12 @@ const EventAdmin = () => {
           </TabsList>
 
           <TabsContent value="questions" className="space-y-3 mt-4">
+            <div className="flex justify-end">
+              <Button onClick={() => setQuestionDialogOpen(true)} size="sm">
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                New Question
+              </Button>
+            </div>
             {questions.length === 0 && (
               <p className="text-center text-sm text-muted-foreground py-8">No questions yet</p>
             )}
@@ -207,6 +238,34 @@ const EventAdmin = () => {
                       >
                         <EyeOff className="h-4 w-4" />
                       </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete question?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently remove this question and its votes.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => handleDeleteQuestion(q.id)}
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </CardContent>
                 </Card>
@@ -255,6 +314,12 @@ const EventAdmin = () => {
           onOpenChange={setPollDialogOpen}
           eventId={event.id}
           onCreated={(poll) => setPolls((prev) => [poll, ...prev])}
+        />
+        <CreateQuestionDialog
+          open={questionDialogOpen}
+          onOpenChange={setQuestionDialogOpen}
+          eventId={event.id}
+          onCreated={(question) => setQuestions((prev) => [question, ...prev])}
         />
       </main>
     </div>
