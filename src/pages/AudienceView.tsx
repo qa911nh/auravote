@@ -14,7 +14,7 @@ import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
 import { Check } from "lucide-react";
 import {
-  fetchEventById,
+  fetchEventBySlug,
   fetchQuestions,
   fetchPolls,
   createQuestion,
@@ -28,7 +28,7 @@ import {
 } from "@/lib/supabase-helpers";
 
 const AudienceView = () => {
-  const { eventId } = useParams();
+  const { slug } = useParams();
   const [event, setEvent] = useState<Event | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
@@ -43,8 +43,8 @@ const AudienceView = () => {
   const voterId = getVoterId();
 
   useEffect(() => {
-    if (!eventId) return;
-    fetchEventById(eventId)
+    if (!slug) return;
+    fetchEventBySlug(slug)
       .then(async (ev) => {
         if (!ev) {
           setLoading(false);
@@ -75,7 +75,7 @@ const AudienceView = () => {
         toast.error("Failed to load event");
         setLoading(false);
       });
-  }, [eventId, voterId]);
+  }, [slug, voterId]);
 
   useEventRealtime({
     eventId: event?.id,
