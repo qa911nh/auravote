@@ -23,6 +23,7 @@ export type Database = {
           is_featured: boolean
           moderation_enabled: boolean
           pin: string | null
+          slug: string
           status: string
           title: string
         }
@@ -34,6 +35,7 @@ export type Database = {
           is_featured?: boolean
           moderation_enabled?: boolean
           pin?: string | null
+          slug: string
           status?: string
           title: string
         }
@@ -45,6 +47,7 @@ export type Database = {
           is_featured?: boolean
           moderation_enabled?: boolean
           pin?: string | null
+          slug?: string
           status?: string
           title?: string
         }
