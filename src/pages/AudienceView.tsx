@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
+import { Check } from "lucide-react";
 import {
   fetchEventByCode,
   fetchQuestions,
@@ -19,7 +20,9 @@ import {
   toggleQuestionVote,
   getVotedQuestionIds,
   votePoll as votePollDb,
+  unvotePoll as unvotePollDb,
   getVotedPolls,
+  getPollResults,
   voteQuestion,
 } from "@/lib/supabase-helpers";
 
@@ -34,6 +37,7 @@ const AudienceView = () => {
   const [votedQuestions, setVotedQuestions] = useState<Set<string>>(new Set());
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
+  const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
 
   const voterId = getVoterId();
 
@@ -56,6 +60,14 @@ const AudienceView = () => {
         setPolls(ps);
         setVotedQuestions(vq);
         setVotedPollsState(vp);
+        // Fetch results for all polls
+        const resultsMap: Record<string, Record<number, number>> = {};
+        await Promise.all(
+          ps.map(async (p: Poll) => {
+            resultsMap[p.id] = await getPollResults(p.id);
+          })
+        );
+        setPollResults(resultsMap);
         setLoading(false);
       })
       .catch(() => {
@@ -117,9 +129,45 @@ const AudienceView = () => {
   };
 
   const handleVotePoll = async (pollId: string, optionIndex: number) => {
+    const alreadyVoted = votedPolls[pollId];
     try {
-      await votePollDb(pollId, optionIndex, voterId);
-      setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
+      if (alreadyVoted === optionIndex) {
+        // Unvote
+        await unvotePollDb(pollId, voterId);
+        setVotedPollsState((prev) => {
+          const next = { ...prev };
+          delete next[pollId];
+          return next;
+        });
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: {
+            ...prev[pollId],
+            [optionIndex]: Math.max(0, (prev[pollId]?.[optionIndex] ?? 1) - 1),
+          },
+        }));
+      } else {
+        // If switching vote, remove old first
+        if (alreadyVoted !== undefined) {
+          await unvotePollDb(pollId, voterId);
+          setPollResults((prev) => ({
+            ...prev,
+            [pollId]: {
+              ...prev[pollId],
+              [alreadyVoted]: Math.max(0, (prev[pollId]?.[alreadyVoted] ?? 1) - 1),
+            },
+          }));
+        }
+        await votePollDb(pollId, optionIndex, voterId);
+        setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: {
+            ...prev[pollId],
+            [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1,
+          },
+        }));
+      }
     } catch {
       toast.error("Failed to vote on poll");
     }
@@ -282,40 +330,70 @@ const AudienceView = () => {
           </TabsContent>
 
           <TabsContent value="polls" className="mt-4 space-y-4">
-            {polls.map((poll) => (
-              <Card key={poll.id}>
-                <CardContent className="p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="font-medium">{poll.question}</p>
-                    <Badge variant={poll.is_active ? "default" : "secondary"}>
-                      {poll.is_active ? "Vote now" : "Closed"}
-                    </Badge>
-                  </div>
-                  <div className="space-y-2">
-                    {poll.options.map((option, i) => {
-                      const voted = votedPolls[poll.id] === i;
-                      return (
-                        <button
-                          key={i}
-                          disabled={isPaused || !poll.is_active || votedPolls[poll.id] !== undefined}
-                          onClick={() => handleVotePoll(poll.id, i)}
-                          className={`flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left ${
-                            voted
-                              ? "border-primary bg-accent text-accent-foreground font-medium"
-                              : "hover:bg-secondary disabled:opacity-60"
-                          }`}
-                        >
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
-                            {String.fromCharCode(65 + i)}
-                          </span>
-                          {option}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            {polls.map((poll) => {
+              const results = pollResults[poll.id] ?? {};
+              const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
+              const hasVoted = votedPolls[poll.id] !== undefined;
+
+              return (
+                <Card key={poll.id}>
+                  <CardContent className="p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="font-medium">{poll.question}</p>
+                      <Badge variant={poll.is_active ? "default" : "secondary"}>
+                        {poll.is_active ? "Vote now" : "Closed"}
+                      </Badge>
+                    </div>
+                    <div className="space-y-2">
+                      {poll.options.map((option, i) => {
+                        const voted = votedPolls[poll.id] === i;
+                        const count = results[i] ?? 0;
+                        const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+
+                        return (
+                          <button
+                            key={i}
+                            disabled={isPaused || !poll.is_active}
+                            onClick={() => handleVotePoll(poll.id, i)}
+                            className={`relative flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left overflow-hidden ${
+                              voted
+                                ? "border-primary bg-accent text-accent-foreground font-medium"
+                                : "hover:bg-secondary disabled:opacity-60"
+                            }`}
+                          >
+                            {hasVoted && (
+                              <div
+                                className="absolute inset-0 bg-primary/10 transition-all duration-300"
+                                style={{ width: `${pct}%` }}
+                              />
+                            )}
+                            <span className="relative flex items-center gap-2">
+                              {voted && (
+                                <Check className="h-4 w-4 text-primary shrink-0" />
+                              )}
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
+                                {String.fromCharCode(65 + i)}
+                              </span>
+                            </span>
+                            <span className="relative flex-1">{option}</span>
+                            {hasVoted && (
+                              <span className="relative text-xs font-semibold text-muted-foreground ml-2">
+                                {pct}%
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {hasVoted && totalVotes > 0 && (
+                      <p className="mt-2 text-xs text-muted-foreground text-right">
+                        {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </TabsContent>
         </Tabs>
       </main>

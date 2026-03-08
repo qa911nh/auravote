@@ -1,0 +1,1 @@
+CREATE POLICY "Anyone can delete poll_responses" ON public.poll_responses FOR DELETE USING (true);
