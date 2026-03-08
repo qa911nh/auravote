@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          is_featured: boolean
           moderation_enabled: boolean
           pin: string | null
           status: string
@@ -30,6 +31,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          is_featured?: boolean
           moderation_enabled?: boolean
           pin?: string | null
           status?: string
@@ -40,6 +42,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          is_featured?: boolean
           moderation_enabled?: boolean
           pin?: string | null
           status?: string

@@ -13,16 +13,22 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { MessageSquare, BarChart3, Lock, Copy, Trash2 } from "lucide-react";
+import { MessageSquare, BarChart3, Lock, Copy, Trash2, Sparkles } from "lucide-react";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 import type { Event } from "@/lib/types";
 import { toast } from "sonner";
 
 interface EventCardProps {
   event: Event;
   onDelete?: (eventId: string) => void;
+  onFeature?: (eventId: string) => void;
 }
 
-const EventCard = ({ event, onDelete }: EventCardProps) => {
+const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
   const copyCode = (e: React.MouseEvent) => {
     e.preventDefault();
     navigator.clipboard.writeText(event.code);
@@ -58,6 +64,29 @@ const EventCard = ({ event, onDelete }: EventCardProps) => {
             >
               {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
             </Badge>
+            {onFeature && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`h-7 w-7 transition-opacity ${
+                      event.is_featured
+                        ? "text-yellow-500"
+                        : "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-yellow-500"
+                    }`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onFeature(event.id);
+                    }}
+                  >
+                    <Sparkles className={`h-3.5 w-3.5 ${event.is_featured ? "fill-yellow-500" : ""}`} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{event.is_featured ? "Featured" : "Set as featured"}</TooltipContent>
+              </Tooltip>
+            )}
             <AlertDialog>
               <AlertDialogTrigger asChild onClick={(e) => e.preventDefault()}>
                 <Button

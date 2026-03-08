@@ -7,6 +7,7 @@ export interface Event {
   moderation_enabled: boolean;
   created_by: string;
   created_at: string;
+  is_featured: boolean;
   question_count?: number;
   poll_count?: number;
 }

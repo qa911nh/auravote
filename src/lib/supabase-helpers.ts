@@ -70,7 +70,23 @@ function mapEvent(row: any): Event {
     moderation_enabled: row.moderation_enabled,
     created_by: row.created_by,
     created_at: row.created_at,
+    is_featured: row.is_featured ?? false,
   };
+}
+
+export async function setFeaturedEvent(id: string): Promise<void> {
+  const { error } = await db.from("events").update({ is_featured: true }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function fetchFeaturedEvent(): Promise<Event | null> {
+  const { data, error } = await db
+    .from("events")
+    .select("*")
+    .eq("is_featured", true)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapEvent(data) : null;
 }
 
 // ─── Questions ───
