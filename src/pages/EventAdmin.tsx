@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import CreatePollDialog from "@/components/CreatePollDialog";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import {
   Copy,
   Pause,
   Play,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -32,7 +34,7 @@ const EventAdmin = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const [pollDialogOpen, setPollDialogOpen] = useState(false);
   useEffect(() => {
     if (!eventId) return;
     Promise.all([
@@ -212,6 +214,12 @@ const EventAdmin = () => {
           </TabsContent>
 
           <TabsContent value="polls" className="space-y-4 mt-4">
+            <div className="flex justify-end">
+              <Button onClick={() => setPollDialogOpen(true)} size="sm">
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                New Poll
+              </Button>
+            </div>
             {polls.length === 0 && (
               <p className="text-center text-sm text-muted-foreground py-8">No polls yet</p>
             )}
@@ -242,6 +250,12 @@ const EventAdmin = () => {
             ))}
           </TabsContent>
         </Tabs>
+        <CreatePollDialog
+          open={pollDialogOpen}
+          onOpenChange={setPollDialogOpen}
+          eventId={event.id}
+          onCreated={(poll) => setPolls((prev) => [poll, ...prev])}
+        />
       </main>
     </div>
   );
