@@ -43,7 +43,7 @@ export async function createEvent(event: {
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   const { data, error } = await db
     .from("events")
-    .insert(event)
+    .insert({ ...event, code })
     .select()
     .single();
   if (error) throw error;
