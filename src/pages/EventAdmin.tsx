@@ -655,6 +655,9 @@ const EventAdmin = () => {
           onCreated={(question) => setQuestions((prev) => [question, ...prev])} />
         
       </main>
+      {presenting && (
+        <FullscreenPresent item={presenting} onClose={() => setPresenting(null)} />
+      )}
     </div>);
 
 };
