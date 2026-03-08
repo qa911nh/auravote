@@ -250,6 +250,12 @@ const EventAdmin = () => {
             ))}
           </TabsContent>
         </Tabs>
+        <CreatePollDialog
+          open={pollDialogOpen}
+          onOpenChange={setPollDialogOpen}
+          eventId={event.id}
+          onCreated={(poll) => setPolls((prev) => [poll, ...prev])}
+        />
       </main>
     </div>
   );
