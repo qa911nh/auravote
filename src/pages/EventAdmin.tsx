@@ -34,7 +34,7 @@ const EventAdmin = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const [pollDialogOpen, setPollDialogOpen] = useState(false);
   useEffect(() => {
     if (!eventId) return;
     Promise.all([
