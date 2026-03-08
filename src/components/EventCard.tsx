@@ -30,10 +30,12 @@ const EventCard = ({ event }: EventCardProps) => {
             className={
               event.status === "live"
                 ? "bg-status-live text-status-live-foreground"
+                : event.status === "paused"
+                ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400"
                 : "bg-status-ended text-status-ended-foreground"
             }
           >
-            {event.status === "live" ? "● Live" : "Ended"}
+            {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
           </Badge>
         </CardHeader>
         <CardContent>
