@@ -42,13 +42,15 @@ const Dashboard = () => {
 
   const handleFeature = async (eventId: string) => {
     try {
-      await setFeaturedEvent(eventId);
+      const event = events.find((e) => e.id === eventId);
+      const newFeatured = !event?.is_featured;
+      await toggleFeaturedEvent(eventId, newFeatured);
       setEvents((prev) =>
-      prev.map((e) => ({ ...e, is_featured: e.id === eventId }))
+        prev.map((e) => e.id === eventId ? { ...e, is_featured: newFeatured } : e)
       );
-      toast.success("Event set as featured");
+      toast.success(newFeatured ? "Event featured" : "Event unfeatured");
     } catch {
-      toast.error("Failed to set featured event");
+      toast.error("Failed to update featured status");
     }
   };
 
