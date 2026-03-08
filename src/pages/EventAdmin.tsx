@@ -282,7 +282,7 @@ const EventAdmin = () => {
               <BarChart3 className="h-3.5 w-3.5" /> Polls ({polls.length})
             </TabsTrigger>
             <TabsTrigger value="questions" className="gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5" /> Q&A ({questions.length})
+              <MessageSquare className="h-3.5 w-3.5" /> Comments ({questions.length})
             </TabsTrigger>
           </TabsList>
 
