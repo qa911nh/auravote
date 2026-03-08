@@ -19,6 +19,7 @@ import {
   getVotedQuestionIds,
   votePoll as votePollDb,
   getVotedPolls,
+  voteQuestion,
 } from "@/lib/supabase-helpers";
 
 const AudienceView = () => {
