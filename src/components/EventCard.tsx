@@ -75,7 +75,7 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
             </Tooltip>
           )}
           <AlertDialog>
-            <AlertDialogTrigger asChild onClick={(e) => e.preventDefault()}>
+            <AlertDialogTrigger asChild onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               <Button
                 variant="ghost"
                 size="icon"
