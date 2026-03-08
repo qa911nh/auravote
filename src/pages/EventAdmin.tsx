@@ -54,6 +54,7 @@ import {
   updatePollActive,
   deletePoll,
   blockCommentAuthor,
+  updateEventTitle,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
