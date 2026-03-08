@@ -410,7 +410,7 @@ const AudienceView = () => {
                           );
                         })}
                       </div>
-                      {showResults && totalVotes > 0 && (
+                      {(hasVoted || isClosed) && totalVotes > 0 && (
                         <p className="mt-2 text-xs text-muted-foreground text-right">
                           {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
                         </p>
@@ -418,10 +418,6 @@ const AudienceView = () => {
                     </CardContent>
                   </Card>
                 );
-
-                function showResults() {
-                  return hasVoted || isClosed;
-                }
               };
 
               return (
