@@ -17,10 +17,10 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchEvents()
-      .then(setEvents)
-      .catch(() => toast.error("Failed to load events"))
-      .finally(() => setLoading(false));
+    fetchEvents().
+    then(setEvents).
+    catch(() => toast.error("Failed to load events")).
+    finally(() => setLoading(false));
   }, []);
 
   if (!isAdmin) {
@@ -44,7 +44,7 @@ const Dashboard = () => {
     try {
       await setFeaturedEvent(eventId);
       setEvents((prev) =>
-        prev.map((e) => ({ ...e, is_featured: e.id === eventId }))
+      prev.map((e) => ({ ...e, is_featured: e.id === eventId }))
       );
       toast.success("Event set as featured");
     } catch {
@@ -63,9 +63,9 @@ const Dashboard = () => {
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Your Events</h1>
-            <p className="mt-1 text-muted-foreground">
-              Manage your live Q&A and polling sessions
-            </p>
+            
+
+            
           </div>
           <Button onClick={() => setDialogOpen(true)} size="lg">
             <Plus className="h-4 w-4" />
@@ -73,53 +73,53 @@ const Dashboard = () => {
           </Button>
         </div>
 
-        {loading && (
-          <p className="text-center text-muted-foreground py-10">Loading events…</p>
-        )}
+        {loading &&
+        <p className="text-center text-muted-foreground py-10">Loading events…</p>
+        }
 
-        {!loading && liveEvents.length > 0 && (
-          <section className="mb-10">
+        {!loading && liveEvents.length > 0 &&
+        <section className="mb-10">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Live Now
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {liveEvents.map((event) => (
-                <EventCard key={event.id} event={event} onDelete={handleDelete} onFeature={handleFeature} />
-              ))}
+              {liveEvents.map((event) =>
+            <EventCard key={event.id} event={event} onDelete={handleDelete} onFeature={handleFeature} />
+            )}
             </div>
           </section>
-        )}
+        }
 
-        {!loading && endedEvents.length > 0 && (
-          <section>
+        {!loading && endedEvents.length > 0 &&
+        <section>
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Past Events
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {endedEvents.map((event) => (
-                <EventCard key={event.id} event={event} onDelete={handleDelete} onFeature={handleFeature} />
-              ))}
+              {endedEvents.map((event) =>
+            <EventCard key={event.id} event={event} onDelete={handleDelete} onFeature={handleFeature} />
+            )}
             </div>
           </section>
-        )}
+        }
 
-        {!loading && events.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
+        {!loading && events.length === 0 &&
+        <div className="flex flex-col items-center justify-center py-20 text-center">
             <p className="text-lg font-medium text-muted-foreground">No events yet</p>
             <p className="text-sm text-muted-foreground">
               Create your first event to start collecting questions
             </p>
           </div>
-        )}
+        }
       </main>
 
       <CreateEventDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        onCreated={handleCreated}
-      />
-    </div>
-  );
+        onCreated={handleCreated} />
+      
+    </div>);
+
 };
 
 export default Dashboard;
