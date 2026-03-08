@@ -57,6 +57,7 @@ import { Input } from "@/components/ui/input";
 import { getVoterId } from "@/lib/mock-data";
 
 const EventAdmin = () => {
+  // Realtime-enabled event admin
   const { isAdmin } = useAdmin();
   const { eventId } = useParams();
   const [event, setEvent] = useState<Event | null>(null);
