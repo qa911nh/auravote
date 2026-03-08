@@ -27,7 +27,7 @@ import {
   ThumbsDown,
   Star,
   Check,
-  EyeOff,
+  Ban,
   Copy,
   Pause,
   Play,
@@ -50,6 +50,7 @@ import {
   getVotedPolls,
   updatePollActive,
   deletePoll,
+  blockCommentAuthor,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
