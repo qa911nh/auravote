@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -22,11 +23,14 @@ const AdminLoginDialog = ({ open, onOpenChange }: AdminLoginDialogProps) => {
   const [password, setPassword] = useState("");
   const { login } = useAdmin();
 
+  const navigate = useNavigate();
+
   const handleLogin = () => {
     if (login(password)) {
       toast.success("Logged in as Admin");
       setPassword("");
       onOpenChange(false);
+      navigate("/dashboard");
     } else {
       toast.error("Incorrect password");
     }
