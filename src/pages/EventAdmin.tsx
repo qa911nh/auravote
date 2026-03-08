@@ -43,8 +43,10 @@ import {
   updateEventStatus,
   updateQuestion,
   deleteQuestion,
-  voteQuestion } from
-"@/lib/supabase-helpers";
+  voteQuestion,
+  getPollResults,
+} from "@/lib/supabase-helpers";
+import { useEventRealtime } from "@/hooks/use-event-realtime";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
