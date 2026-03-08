@@ -1,0 +1,1 @@
+ALTER TABLE public.questions REPLICA IDENTITY FULL;
