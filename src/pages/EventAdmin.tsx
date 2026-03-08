@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
+import { useAdmin } from "@/contexts/AdminContext";
 import CreatePollDialog from "@/components/CreatePollDialog";
 import CreateQuestionDialog from "@/components/CreateQuestionDialog";
 import Header from "@/components/Header";
@@ -23,6 +24,7 @@ import {
   MessageSquare,
   BarChart3,
   ThumbsUp,
+  ThumbsDown,
   Star,
   Check,
   EyeOff,
@@ -41,9 +43,11 @@ import {
   updateEventStatus,
   updateQuestion,
   deleteQuestion,
+  voteQuestion,
 } from "@/lib/supabase-helpers";
 
 const EventAdmin = () => {
+  const { isAdmin } = useAdmin();
   const { eventId } = useParams();
   const [event, setEvent] = useState<Event | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -103,6 +107,16 @@ const EventAdmin = () => {
       );
     } catch {
       toast.error("Failed to update question");
+    }
+  };
+  const handleVote = async (id: string, delta: 1 | -1) => {
+    try {
+      const newVotes = await voteQuestion(id, delta);
+      setQuestions((prev) =>
+        prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q))
+      );
+    } catch {
+      toast.error("Failed to vote");
     }
   };
 
@@ -201,19 +215,25 @@ const EventAdmin = () => {
                 >
                   <CardContent className="flex items-start gap-4 p-4">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
-                      <ThumbsUp className="h-4 w-4 text-muted-foreground" />
+                      <button onClick={() => handleVote(q.id, 1)} className="text-muted-foreground hover:text-primary transition-colors">
+                        <ThumbsUp className="h-4 w-4" />
+                      </button>
                       <span className="text-sm font-semibold">{q.votes}</span>
+                      <button onClick={() => handleVote(q.id, -1)} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <ThumbsDown className="h-4 w-4" />
+                      </button>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm">{q.text}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {q.author_name ?? "Anonymous"} ·{" "}
-                        {new Date(q.created_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    </div>
+                     <div className="flex-1 min-w-0">
+                       <p className="text-sm">{q.text}</p>
+                       <p className="mt-1 text-xs text-muted-foreground">
+                         {q.author_name ?? "Anonymous"} ·{" "}
+                         {new Date(q.created_at).toLocaleTimeString([], {
+                           hour: "2-digit",
+                           minute: "2-digit",
+                         })}
+                       </p>
+                     </div>
+                    {isAdmin && (
                     <div className="flex items-center gap-1">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -288,6 +308,7 @@ const EventAdmin = () => {
                         <TooltipContent>Delete</TooltipContent>
                       </Tooltip>
                     </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}
