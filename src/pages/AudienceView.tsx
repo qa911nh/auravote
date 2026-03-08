@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThumbsUp, ThumbsDown, MessageSquare, BarChart3, Send } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -197,10 +198,19 @@ const AudienceView = () => {
               </Card>
             )}
 
-            {questions
-              .filter((q) => q.is_approved && !q.is_hidden)
-              .sort((a, b) => b.votes - a.votes)
-              .map((q) => (
+            {(() => {
+              const visible = questions.filter((q) => q.is_approved && !q.is_hidden);
+              const active = visible.filter((q) => !q.is_answered);
+              const answered = visible.filter((q) => q.is_answered);
+              const sortedActive = active.sort((a, b) => {
+                if (a.is_highlighted && !b.is_highlighted) return -1;
+                if (!a.is_highlighted && b.is_highlighted) return 1;
+                return b.votes - a.votes;
+              });
+              const sortedAnswered = answered.sort(
+                (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+              );
+              const renderCard = (q: Question) => (
                 <Card
                   key={q.id}
                   className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}
@@ -252,7 +262,23 @@ const AudienceView = () => {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+              );
+              return (
+                <>
+                  {sortedActive.map(renderCard)}
+                  {sortedAnswered.length > 0 && (
+                    <>
+                      <div className="flex items-center gap-3 py-2">
+                        <Separator className="flex-1" />
+                        <span className="text-xs font-medium text-muted-foreground">Answered</span>
+                        <Separator className="flex-1" />
+                      </div>
+                      {sortedAnswered.map(renderCard)}
+                    </>
+                  )}
+                </>
+              );
+            })()}
           </TabsContent>
 
           <TabsContent value="polls" className="mt-4 space-y-4">
