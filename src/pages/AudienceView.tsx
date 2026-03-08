@@ -352,9 +352,11 @@ const AudienceView = () => {
                   <CardContent className="p-4">
                     <div className="mb-3 flex items-center justify-between">
                       <p className="font-medium">{poll.question}</p>
-                      <Badge variant={poll.is_active ? "default" : "secondary"}>
-                        {poll.is_active ? "Vote now" : "Closed"}
-                      </Badge>
+                      {!hasVoted && (
+                        <Badge variant={poll.is_active ? "default" : "secondary"}>
+                          {poll.is_active ? "Vote now" : "Closed"}
+                        </Badge>
+                      )}
                     </div>
                     <div className="space-y-2">
                       {poll.options.map((option, i) => {
