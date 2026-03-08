@@ -27,7 +27,7 @@ import {
   ThumbsDown,
   Star,
   Check,
-  EyeOff,
+  Ban,
   Copy,
   Pause,
   Play,
@@ -50,6 +50,7 @@ import {
   getVotedPolls,
   updatePollActive,
   deletePoll,
+  blockCommentAuthor,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
@@ -365,47 +366,71 @@ const EventAdmin = () => {
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleUpdateQuestion(q.id, { is_hidden: !q.is_hidden })}>
-                        
-                            <EyeOff className="h-4 w-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                            
-                            <Trash2 className="h-4 w-4" />
+                            <Ban className="h-4 w-4" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete question?</AlertDialogTitle>
+                            <AlertDialogTitle>Block this user?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will permanently remove this question and its votes.
+                              This will delete the comment and block the user from posting any more comments in this event.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
                             <AlertDialogAction
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={() => handleDeleteQuestion(q.id)}>
-                              
-                              Delete
+                              onClick={async () => {
+                                try {
+                                  await blockCommentAuthor(event.id, q.id);
+                                  setQuestions((prev) => prev.filter((question) => question.id !== q.id));
+                                  toast.success("User blocked and comment deleted");
+                                } catch {
+                                  toast.error("Failed to block user");
+                                }
+                              }}>
+                              Block User
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
+                        </TooltipTrigger>
+                        <TooltipContent>Block user</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete question?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will permanently remove this question and its votes.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  onClick={() => handleDeleteQuestion(q.id)}>
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </TooltipTrigger>
                         <TooltipContent>Delete</TooltipContent>
                       </Tooltip>
