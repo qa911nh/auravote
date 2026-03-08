@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ThumbsUp, MessageSquare, BarChart3, Send } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MessageSquare, BarChart3, Send } from "lucide-react";
 import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -19,6 +19,7 @@ import {
   getVotedQuestionIds,
   votePoll as votePollDb,
   getVotedPolls,
+  voteQuestion,
 } from "@/lib/supabase-helpers";
 
 const AudienceView = () => {
@@ -31,6 +32,7 @@ const AudienceView = () => {
   const [name, setName] = useState("");
   const [votedQuestions, setVotedQuestions] = useState<Set<string>>(new Set());
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
+  const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
 
   const voterId = getVoterId();
 
@@ -80,22 +82,34 @@ const AudienceView = () => {
     }
   };
 
-  const handleToggleVote = async (questionId: string) => {
+  const handleVote = async (id: string, direction: "up" | "down") => {
+    if (isPaused) return;
+    const current = voteState[id] ?? null;
+    let delta: 1 | -1;
+
+    if (current === direction) {
+      delta = direction === "up" ? -1 : 1;
+      setVoteState((prev) => ({ ...prev, [id]: null }));
+    } else {
+      if (current === null) {
+        delta = direction === "up" ? 1 : -1;
+      } else {
+        const undoDelta: 1 | -1 = current === "up" ? -1 : 1;
+        try {
+          const intermediate = await voteQuestion(id, undoDelta);
+          setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: intermediate } : q)));
+        } catch {
+          toast.error("Failed to vote");
+          return;
+        }
+        delta = direction === "up" ? 1 : -1;
+      }
+      setVoteState((prev) => ({ ...prev, [id]: direction }));
+    }
+
     try {
-      const voted = await toggleQuestionVote(questionId, voterId);
-      setVotedQuestions((prev) => {
-        const next = new Set(prev);
-        if (voted) next.add(questionId);
-        else next.delete(questionId);
-        return next;
-      });
-      setQuestions((prev) =>
-        prev.map((q) =>
-          q.id === questionId
-            ? { ...q, votes: q.votes + (voted ? 1 : -1) }
-            : q
-        )
-      );
+      const newVotes = await voteQuestion(id, delta);
+      setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q)));
     } catch {
       toast.error("Failed to vote");
     }
@@ -189,27 +203,46 @@ const AudienceView = () => {
               .map((q) => (
                 <Card
                   key={q.id}
-                  className={q.is_highlighted ? "border-primary/50 bg-accent" : ""}
+                  className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}
                 >
-                  <CardContent className="flex items-start gap-3 p-4">
-                    <button
-                      onClick={() => !isPaused && handleToggleVote(q.id)}
-                      disabled={isPaused}
-                      className={`flex flex-col items-center gap-0.5 rounded-md px-2 py-1 transition-colors ${
-                        isPaused
-                          ? "opacity-50 cursor-not-allowed bg-secondary text-secondary-foreground"
-                          : votedQuestions.has(q.id)
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-secondary-foreground hover:bg-accent"
-                      }`}
-                    >
-                      <ThumbsUp className="h-4 w-4" />
-                      <span className="text-xs font-semibold">{q.votes}</span>
-                    </button>
-                    <div className="min-w-0 flex-1">
+                  <CardContent className="flex items-start gap-4 p-4">
+                    <div className="flex flex-col items-center gap-1 pt-0.5">
+                      <button
+                        onClick={() => handleVote(q.id, "up")}
+                        disabled={isPaused}
+                        className={`transition-colors ${
+                          isPaused
+                            ? "opacity-50 cursor-not-allowed text-muted-foreground"
+                            : voteState[q.id] === "up"
+                            ? "text-green-500"
+                            : "text-muted-foreground hover:text-primary"
+                        }`}
+                      >
+                        <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
+                      </button>
+                      <span className="text-sm font-semibold">{q.votes}</span>
+                      <button
+                        onClick={() => handleVote(q.id, "down")}
+                        disabled={isPaused}
+                        className={`transition-colors ${
+                          isPaused
+                            ? "opacity-50 cursor-not-allowed text-muted-foreground"
+                            : voteState[q.id] === "down"
+                            ? "text-destructive"
+                            : "text-muted-foreground hover:text-destructive"
+                        }`}
+                      >
+                        <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
+                      </button>
+                    </div>
+                    <div className="flex-1 min-w-0">
                       <p className="text-sm">{q.text}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {q.author_name ?? "Anonymous"}
+                        {q.author_name ?? "Anonymous"} ·{" "}
+                        {new Date(q.created_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                         {q.is_answered && (
                           <Badge variant="secondary" className="ml-2 text-[10px]">
                             Answered
