@@ -20,7 +20,7 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import type { Event } from "@/lib/types";
-import { toast } from "sonner";
+
 
 interface EventCardProps {
   event: Event;
