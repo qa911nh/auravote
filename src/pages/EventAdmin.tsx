@@ -489,6 +489,7 @@ const EventAdmin = () => {
             {polls.map((poll) => {
               const results = pollResults[poll.id] ?? {};
               const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
+              const hasVoted = votedPolls[poll.id] !== undefined;
               const showResults = isAdmin || hasVoted || totalVotes > 0;
               return (
                 <Card key={poll.id}>
