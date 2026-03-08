@@ -75,7 +75,7 @@ const AudienceView = () => {
         toast.error("Failed to load event");
         setLoading(false);
       });
-  }, [eventCode, voterId]);
+  }, [eventId, voterId]);
 
   useEventRealtime({
     eventId: event?.id,

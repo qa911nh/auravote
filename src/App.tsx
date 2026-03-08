@@ -25,7 +25,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/event/:eventId" element={<EventAdmin />} />
             <Route path="/join" element={<JoinEvent />} />
-            <Route path="/audience/:eventCode" element={<AudienceView />} />
+            <Route path="/audience/:eventId" element={<AudienceView />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
