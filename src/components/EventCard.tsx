@@ -34,7 +34,6 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
     e.preventDefault();
     e.stopPropagation();
     onDelete?.(event.id);
-    toast.success("Event deleted");
   };
 
   return (
