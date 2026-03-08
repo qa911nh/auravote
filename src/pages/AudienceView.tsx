@@ -77,6 +77,14 @@ const AudienceView = () => {
       });
   }, [eventCode, voterId]);
 
+  useEventRealtime({
+    eventId: event?.id,
+    setQuestions,
+    setPolls,
+    setPollResults,
+    polls,
+  });
+
   const isPaused = event?.status === "paused";
 
   const handleSubmitQuestion = async () => {

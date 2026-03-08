@@ -98,6 +98,14 @@ const EventAdmin = () => {
       .finally(() => setLoading(false));
   }, [eventId, voterId]);
 
+  useEventRealtime({
+    eventId,
+    setQuestions,
+    setPolls,
+    setPollResults,
+    polls,
+  });
+
   const handleVotePoll = async (pollId: string, optionIndex: number) => {
     const alreadyVoted = votedPolls[pollId];
     try {
