@@ -72,10 +72,18 @@ const EventAdmin = () => {
       fetchQuestions(eventId),
       fetchPolls(eventId),
     ])
-      .then(([ev, qs, ps]) => {
+      .then(async ([ev, qs, ps]) => {
         setEvent(ev);
         setQuestions(qs);
         setPolls(ps);
+        // Fetch poll results
+        const resultsMap: Record<string, Record<number, number>> = {};
+        await Promise.all(
+          ps.map(async (p: Poll) => {
+            resultsMap[p.id] = await getPollResults(p.id);
+          })
+        );
+        setPollResults(resultsMap);
       })
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
