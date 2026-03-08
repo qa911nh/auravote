@@ -102,7 +102,36 @@ const EventAdmin = () => {
     setEvent,
   });
 
-  const copyLink = () => {
+  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+    const alreadyVoted = votedPolls[pollId];
+    try {
+      if (alreadyVoted === optionIndex) {
+        await unvotePollDb(pollId, voterId);
+        setVotedPollsState((prev) => { const next = { ...prev }; delete next[pollId]; return next; });
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: { ...prev[pollId], [optionIndex]: Math.max(0, (prev[pollId]?.[optionIndex] ?? 1) - 1) },
+        }));
+      } else {
+        if (alreadyVoted !== undefined) {
+          await unvotePollDb(pollId, voterId);
+          setPollResults((prev) => ({
+            ...prev,
+            [pollId]: { ...prev[pollId], [alreadyVoted]: Math.max(0, (prev[pollId]?.[alreadyVoted] ?? 1) - 1) },
+          }));
+        }
+        await votePollDb(pollId, optionIndex, voterId);
+        setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: { ...prev[pollId], [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1 },
+        }));
+      }
+    } catch {
+      toast.error("Failed to vote on poll");
+    }
+  };
+
     if (!event) return;
     navigator.clipboard.writeText(`${window.location.origin}/audience/${event.slug}`);
     toast.success("Audience link copied!");
