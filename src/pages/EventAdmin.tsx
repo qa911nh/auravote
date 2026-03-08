@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
 import { useAdmin } from "@/contexts/AdminContext";
