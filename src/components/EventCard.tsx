@@ -2,17 +2,6 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { MessageSquare, BarChart3, Lock, Trash2, Sparkles } from "lucide-react";
 import {
   Tooltip,
@@ -20,8 +9,6 @@ import {
   TooltipContent,
 } from "@/components/ui/tooltip";
 import type { Event } from "@/lib/types";
-
-
 interface EventCardProps {
   event: Event;
   onDelete?: (eventId: string) => void;
@@ -29,10 +16,13 @@ interface EventCardProps {
 }
 
 const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
-
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const confirmed = window.confirm(
+      `Delete "${event.title}"? This will permanently remove this event and all its questions and polls.`
+    );
+    if (!confirmed) return;
     onDelete?.(event.id);
   };
 
@@ -74,34 +64,14 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
               <TooltipContent>{event.is_featured ? "Featured" : "Set as featured"}</TooltipContent>
             </Tooltip>
           )}
-          <AlertDialog>
-            <AlertDialogTrigger asChild onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent onClick={(e) => e.preventDefault()}>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete "{event.title}"?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. All questions and polls for this event will be permanently removed.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel onClick={(e) => e.stopPropagation()}>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  onClick={handleDelete}
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+            onClick={handleDelete}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
         </div>
         <CardHeader className="pb-2 pr-28">
           <div className="space-y-1">
