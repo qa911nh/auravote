@@ -295,9 +295,18 @@ const EventAdmin = () => {
             {questions.length === 0 &&
             <p className="text-center text-sm text-muted-foreground py-8">No questions yet</p>
             }
-            {questions.
-            sort((a, b) => b.votes - a.votes).
-            map((q) =>
+            {(() => {
+              const active = questions.filter((q) => !q.is_answered);
+              const answered = questions.filter((q) => q.is_answered);
+              const sortedActive = [...active].sort((a, b) => {
+                if (a.is_highlighted && !b.is_highlighted) return -1;
+                if (!a.is_highlighted && b.is_highlighted) return 1;
+                return b.votes - a.votes;
+              });
+              const sortedAnswered = [...answered].sort(
+                (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+              );
+              const renderCard = (q: Question) => (
             <Card
               key={q.id}
               className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}>
@@ -438,7 +447,23 @@ const EventAdmin = () => {
                 }
                   </CardContent>
                 </Card>
-            )}
+              );
+              return (
+                <>
+                  {sortedActive.map(renderCard)}
+                  {sortedAnswered.length > 0 && (
+                    <>
+                      <div className="flex items-center gap-3 py-2">
+                        <Separator className="flex-1" />
+                        <span className="text-xs font-medium text-muted-foreground">Answered</span>
+                        <Separator className="flex-1" />
+                      </div>
+                      {sortedAnswered.map(renderCard)}
+                    </>
+                  )}
+                </>
+              );
+            })()}
           </TabsContent>
 
           <TabsContent value="polls" className="space-y-4 mt-4">
