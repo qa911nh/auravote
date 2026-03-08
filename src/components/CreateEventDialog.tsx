@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import type { Event } from "@/lib/types";
 import { createEvent } from "@/lib/supabase-helpers";
 import { toast } from "sonner";
@@ -23,8 +22,6 @@ interface CreateEventDialogProps {
 
 const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogProps) => {
   const [title, setTitle] = useState("");
-  const [pin, setPin] = useState("");
-  const [moderation, setModeration] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleCreate = async () => {
@@ -33,13 +30,11 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
     try {
       const newEvent = await createEvent({
         title: title.trim(),
-        pin: pin.trim() || null,
-        moderation_enabled: moderation,
+        pin: null,
+        moderation_enabled: false,
       });
       onCreated(newEvent);
       setTitle("");
-      setPin("");
-      setModeration(false);
       onOpenChange(false);
     } catch {
       toast.error("Failed to create event");
@@ -67,30 +62,6 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="pin">PIN (optional)</Label>
-            <Input
-              id="pin"
-              placeholder="Leave empty for open access"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              maxLength={6}
-            />
-            <p className="text-xs text-muted-foreground">
-              Require a PIN for audience members to join
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between rounded-lg border p-3">
-            <div>
-              <p className="text-sm font-medium">Question Moderation</p>
-              <p className="text-xs text-muted-foreground">
-                Approve questions before they appear
-              </p>
-            </div>
-            <Switch checked={moderation} onCheckedChange={setModeration} />
           </div>
         </div>
 
