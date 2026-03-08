@@ -70,7 +70,7 @@ const EventAdmin = () => {
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
-  const [presenting, setPresenting] = useState<{ type: "poll"; poll: Poll; results: Record<number, number> } | { type: "comment"; question: Question } | null>(null);
+  const [presenting, setPresenting] = useState<{ type: "poll"; pollId: string } | { type: "comment"; question: Question } | null>(null);
 
   const voterId = getVoterId();
 
@@ -513,7 +513,7 @@ const EventAdmin = () => {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8"
-                                  onClick={() => setPresenting({ type: "poll", poll, results })}>
+                                  onClick={() => setPresenting({ type: "poll", pollId: poll.id })}>
                                   <Video className="h-4 w-4" />
                                 </Button>
                               </TooltipTrigger>
@@ -655,9 +655,14 @@ const EventAdmin = () => {
           onCreated={(question) => setQuestions((prev) => [question, ...prev])} />
         
       </main>
-      {presenting && (
-        <FullscreenPresent item={presenting} onClose={() => setPresenting(null)} />
-      )}
+      {presenting && (() => {
+        if (presenting.type === "poll") {
+          const poll = polls.find(p => p.id === presenting.pollId);
+          if (!poll) return null;
+          return <FullscreenPresent item={{ type: "poll", poll, results: pollResults[poll.id] ?? {} }} onClose={() => setPresenting(null)} />;
+        }
+        return <FullscreenPresent item={presenting} onClose={() => setPresenting(null)} />;
+      })()}
     </div>);
 
 };
