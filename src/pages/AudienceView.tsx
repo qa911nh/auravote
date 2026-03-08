@@ -17,7 +17,6 @@ import {
   fetchEventBySlug,
   fetchQuestions,
   fetchPolls,
-  createQuestion,
   toggleQuestionVote,
   getVotedQuestionIds,
   votePoll as votePollDb,
@@ -25,6 +24,7 @@ import {
   getVotedPolls,
   getPollResults,
   voteQuestion,
+  submitCommentViaEdge,
 } from "@/lib/supabase-helpers";
 
 const AudienceView = () => {
