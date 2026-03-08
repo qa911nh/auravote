@@ -90,13 +90,13 @@ const EventAdmin = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="questions">
+        <Tabs defaultValue="polls">
           <TabsList>
-            <TabsTrigger value="questions" className="gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5" /> Q&A ({questions.length})
-            </TabsTrigger>
             <TabsTrigger value="polls" className="gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Polls ({polls.length})
+            </TabsTrigger>
+            <TabsTrigger value="questions" className="gap-1.5">
+              <MessageSquare className="h-3.5 w-3.5" /> Q&A ({questions.length})
             </TabsTrigger>
           </TabsList>
 
