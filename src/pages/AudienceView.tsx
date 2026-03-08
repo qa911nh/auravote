@@ -274,7 +274,7 @@ const AudienceView = () => {
               const renderCard = (q: Question) => (
                 <Card
                   key={q.id}
-                  className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}
+                  className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""}`}
                 >
                   <CardContent className="flex items-start gap-4 p-4">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
@@ -358,7 +358,7 @@ const AudienceView = () => {
                 const hasVoted = votedPolls[poll.id] !== undefined;
 
                 return (
-                  <Card key={poll.id} className={isClosed ? "opacity-60" : ""}>
+                  <Card key={poll.id} className={isClosed ? "opacity-75" : ""}>
                     <CardContent className="p-4">
                       <div className="mb-3 flex items-center justify-between">
                         <p className="font-medium">{poll.question}</p>
