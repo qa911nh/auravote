@@ -309,7 +309,7 @@ const EventAdmin = () => {
               const renderCard = (q: Question) => (
             <Card
               key={q.id}
-              className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}>
+              className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""}`}>
               
                   <CardContent className="p-4">
                     {isAdmin && (
@@ -496,7 +496,7 @@ const EventAdmin = () => {
                 const hasVoted = votedPolls[poll.id] !== undefined;
                 const showResults = isAdmin || hasVoted || totalVotes > 0;
                 return (
-                  <Card key={poll.id} className={!poll.is_active ? "opacity-60" : ""}>
+                  <Card key={poll.id} className={!poll.is_active ? "opacity-75" : ""}>
                     <CardContent className="p-4">
                       <div className="mb-3 flex items-center justify-between">
                         <p className="font-medium">{poll.question}</p>
