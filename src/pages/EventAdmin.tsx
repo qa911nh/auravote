@@ -55,6 +55,8 @@ const EventAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
+  // Track vote state per question: "up" | "down" | null
+  const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   useEffect(() => {
     if (!eventId) return;
     Promise.all([
