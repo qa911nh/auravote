@@ -42,10 +42,12 @@ import {
   fetchQuestions,
   fetchPolls,
   updateEventStatus,
+  updateEventTitle,
   updateQuestion,
   deleteQuestion,
   voteQuestion,
 } from "@/lib/supabase-helpers";
+import { Input } from "@/components/ui/input";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
