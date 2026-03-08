@@ -1,15 +1,15 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { Question, Poll } from "@/lib/types";
+import type { Event, Question, Poll } from "@/lib/types";
 import { getPollResults } from "@/lib/supabase-helpers";
 
 interface UseEventRealtimeOptions {
   eventId: string | undefined;
-  onQuestionChange: (setter: React.Dispatch<React.SetStateAction<Question[]>>) => void;
   setQuestions: React.Dispatch<React.SetStateAction<Question[]>>;
   setPolls: React.Dispatch<React.SetStateAction<Poll[]>>;
   setPollResults: React.Dispatch<React.SetStateAction<Record<string, Record<number, number>>>>;
   polls: Poll[];
+  setEvent?: React.Dispatch<React.SetStateAction<Event | null>>;
 }
 
 export function useEventRealtime({
@@ -18,7 +18,11 @@ export function useEventRealtime({
   setPolls,
   setPollResults,
   polls,
-}: Omit<UseEventRealtimeOptions, "onQuestionChange">) {
+  setEvent,
+}: UseEventRealtimeOptions) {
+  // Store polls in a ref-like pattern to avoid re-subscribing on every poll change
+  const pollIds = polls.map((p) => p.id).join(",");
+
   useEffect(() => {
     if (!eventId) return;
 
@@ -64,12 +68,8 @@ export function useEventRealtime({
         "postgres_changes" as any,
         { event: "*", schema: "public", table: "poll_responses" },
         async (payload: any) => {
-          // Re-fetch results for the affected poll
           const pollId = payload.new?.poll_id ?? payload.old?.poll_id;
           if (!pollId) return;
-          // Only update if this poll belongs to our event
-          const belongsToEvent = polls.some((p) => p.id === pollId);
-          if (!belongsToEvent) return;
           try {
             const results = await getPollResults(pollId);
             setPollResults((prev) => ({ ...prev, [pollId]: results }));
@@ -77,11 +77,23 @@ export function useEventRealtime({
             // ignore
           }
         }
-      )
-      .subscribe();
+      );
+
+    // Listen for event updates (pause/resume/end)
+    if (setEvent) {
+      channel.on(
+        "postgres_changes" as any,
+        { event: "UPDATE", schema: "public", table: "events", filter: `id=eq.${eventId}` },
+        (payload: any) => {
+          setEvent((prev) => prev ? { ...prev, ...payload.new, status: payload.new.status } : prev);
+        }
+      );
+    }
+
+    channel.subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [eventId, setQuestions, setPolls, setPollResults, polls]);
+  }, [eventId, setQuestions, setPolls, setPollResults, setEvent, pollIds]);
 }
