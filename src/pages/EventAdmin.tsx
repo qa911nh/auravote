@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
+import { useAdmin } from "@/contexts/AdminContext";
 import CreatePollDialog from "@/components/CreatePollDialog";
 import CreateQuestionDialog from "@/components/CreateQuestionDialog";
 import Header from "@/components/Header";
@@ -23,6 +24,7 @@ import {
   MessageSquare,
   BarChart3,
   ThumbsUp,
+  ThumbsDown,
   Star,
   Check,
   EyeOff,
@@ -41,6 +43,7 @@ import {
   updateEventStatus,
   updateQuestion,
   deleteQuestion,
+  voteQuestion,
 } from "@/lib/supabase-helpers";
 
 const EventAdmin = () => {
