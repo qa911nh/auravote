@@ -62,12 +62,14 @@ const EventAdmin = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
+  const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
   // Track vote state per question: "up" | "down" | null
+  const voterId = getVoterId();
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   useEffect(() => {
     if (!eventId) return;
