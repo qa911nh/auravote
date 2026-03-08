@@ -60,6 +60,14 @@ const AudienceView = () => {
         setPolls(ps);
         setVotedQuestions(vq);
         setVotedPollsState(vp);
+        // Fetch results for all polls
+        const resultsMap: Record<string, Record<number, number>> = {};
+        await Promise.all(
+          ps.map(async (p: Poll) => {
+            resultsMap[p.id] = await getPollResults(p.id);
+          })
+        );
+        setPollResults(resultsMap);
         setLoading(false);
       })
       .catch(() => {
