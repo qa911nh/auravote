@@ -361,7 +361,7 @@ const AudienceView = () => {
                       {!poll.is_active ? (
                         <Badge variant="secondary">Closed</Badge>
                       ) : !hasVoted ? (
-                        <Badge variant="default">Vote now</Badge>
+                        <Badge variant="default">Open</Badge>
                       ) : null}
                     </div>
                     <div className="space-y-2">
