@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { useAdmin } from "@/contexts/AdminContext";
-import { fetchEvents, deleteEvent as deleteEventDb, setFeaturedEvent } from "@/lib/supabase-helpers";
+import { fetchEvents, deleteEvent as deleteEventDb, toggleFeaturedEvent } from "@/lib/supabase-helpers";
 import { toast } from "sonner";
 
 const Dashboard = () => {
