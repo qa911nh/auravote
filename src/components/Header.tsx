@@ -16,7 +16,7 @@ const Header = () => {
         className="sticky top-0 z-50 border-b border-primary-foreground/10 px-6 py-3"
         style={{ background: "var(--gradient-header)" }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link to="/" className="flex items-center gap-2 text-primary-foreground">
             <Zap className="h-6 w-6" />
             <span className="text-xl font-bold tracking-tight">AuraVote</span>

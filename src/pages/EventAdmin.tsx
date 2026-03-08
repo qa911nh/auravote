@@ -310,7 +310,7 @@ const EventAdmin = () => {
               
                   <CardContent className="p-4">
                     {isAdmin && (
-                      <div className="flex items-center gap-1 mb-2">
+                      <div className="flex items-center gap-1 mb-2 justify-end">
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
