@@ -132,6 +132,7 @@ const EventAdmin = () => {
     }
   };
 
+  const copyLink = () => {
     if (!event) return;
     navigator.clipboard.writeText(`${window.location.origin}/audience/${event.slug}`);
     toast.success("Audience link copied!");
