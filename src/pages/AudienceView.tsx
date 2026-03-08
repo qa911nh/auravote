@@ -83,6 +83,7 @@ const AudienceView = () => {
     setPolls,
     setPollResults,
     polls,
+    setEvent,
   });
 
   const isPaused = event?.status === "paused";
