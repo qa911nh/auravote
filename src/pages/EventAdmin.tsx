@@ -33,6 +33,7 @@ import {
   Play,
   Plus,
   Trash2,
+  Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
