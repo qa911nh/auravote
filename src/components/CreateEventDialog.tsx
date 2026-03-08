@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Event } from "@/lib/types";
-import { generateEventCode } from "@/lib/mock-data";
 import { createEvent } from "@/lib/supabase-helpers";
 import { toast } from "sonner";
 
@@ -34,7 +33,6 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
     try {
       const newEvent = await createEvent({
         title: title.trim(),
-        code: generateEventCode(),
         pin: pin.trim() || null,
         moderation_enabled: moderation,
       });

@@ -73,10 +73,10 @@ const EventAdmin = () => {
     finally(() => setLoading(false));
   }, [eventId]);
 
-  const copyCode = () => {
+  const copyLink = () => {
     if (!event) return;
-    navigator.clipboard.writeText(event.code);
-    toast.success("Event code copied!");
+    navigator.clipboard.writeText(`${window.location.origin}/audience/${event.id}`);
+    toast.success("Audience link copied!");
   };
 
   const handleTogglePause = async () => {
@@ -204,10 +204,10 @@ const EventAdmin = () => {
               {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
             </Badge>
             <button
-              onClick={copyCode}
-              className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-mono font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
+              onClick={copyLink}
+              className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
               
-              {event.code}
+              Share Link
               <Copy className="h-3.5 w-3.5" />
             </button>
           </div>
