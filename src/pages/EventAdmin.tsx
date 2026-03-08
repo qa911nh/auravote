@@ -180,7 +180,53 @@ const EventAdmin = () => {
       <main className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold">{event.title}</h1>
+            {editingTitle ? (
+              <form
+                className="flex items-center gap-2"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const trimmed = titleDraft.trim();
+                  if (!trimmed || !event) return;
+                  try {
+                    await updateEventTitle(event.id, trimmed);
+                    setEvent((prev) => prev ? { ...prev, title: trimmed } : prev);
+                    setEditingTitle(false);
+                    toast.success("Title updated");
+                  } catch {
+                    toast.error("Failed to update title");
+                  }
+                }}
+              >
+                <Input
+                  autoFocus
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
+                  className="text-2xl font-bold h-auto py-0 px-1"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setEditingTitle(false);
+                  }}
+                />
+                <Button type="submit" size="sm" disabled={!titleDraft.trim()}>Save</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setEditingTitle(false)}>Cancel</Button>
+              </form>
+            ) : (
+              <div className="flex items-center gap-2 group/title">
+                <h1 className="text-2xl font-bold">{event.title}</h1>
+                {isAdmin && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 opacity-0 group-hover/title:opacity-100 transition-opacity"
+                    onClick={() => {
+                      setTitleDraft(event.title);
+                      setEditingTitle(true);
+                    }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+            )}
             <p className="text-sm text-muted-foreground">
               {new Date(event.created_at).toLocaleDateString()}
             </p>
