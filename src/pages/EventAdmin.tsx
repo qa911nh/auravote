@@ -47,6 +47,7 @@ import {
   updateQuestion,
   deleteQuestion,
   voteQuestion,
+  getPollResults,
 } from "@/lib/supabase-helpers";
 import { Input } from "@/components/ui/input";
 
@@ -56,6 +57,7 @@ const EventAdmin = () => {
   const [event, setEvent] = useState<Event | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
+  const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
