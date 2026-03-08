@@ -183,8 +183,34 @@ export async function voteQuestion(id: string, delta: 1 | -1): Promise<number> {
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
+  // Delete votes first due to FK constraint
+  await db.from("question_votes").delete().eq("question_id", id);
   const { error } = await db.from("questions").delete().eq("id", id);
   if (error) throw error;
+}
+
+// ─── IP Blocking ───
+
+export async function blockCommentAuthor(eventId: string, questionId: string): Promise<void> {
+  const { error } = await supabase.functions.invoke("ip-manager", {
+    body: { action: "block", event_id: eventId, question_id: questionId },
+  });
+  if (error) throw error;
+}
+
+export async function submitCommentViaEdge(params: {
+  event_id: string;
+  text: string;
+  author_name: string | null;
+  is_approved: boolean;
+}): Promise<Question> {
+  const { data, error } = await supabase.functions.invoke("submit-comment", {
+    body: params,
+  });
+  if (error) throw error;
+  if (data?.error === "blocked") throw new Error("blocked");
+  if (data?.error) throw new Error(data.error);
+  return data;
 }
 
 // ─── Question Votes ───
