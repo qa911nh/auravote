@@ -94,13 +94,9 @@ const Dashboard = () => {
         {!loading && events.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <p className="text-lg font-medium text-muted-foreground">No events yet</p>
-            <p className="mb-4 text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Create your first event to start collecting questions
             </p>
-            <Button onClick={() => setDialogOpen(true)}>
-              <Plus className="h-4 w-4" />
-              Create Event
-            </Button>
           </div>
         )}
       </main>
