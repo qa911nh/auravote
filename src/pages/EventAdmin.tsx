@@ -47,6 +47,7 @@ import {
 } from "@/lib/supabase-helpers";
 
 const EventAdmin = () => {
+  const { isAdmin } = useAdmin();
   const { eventId } = useParams();
   const [event, setEvent] = useState<Event | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
