@@ -33,11 +33,6 @@ const Header = () => {
                     </Link>
                   </Button>
                 )}
-                {location.pathname !== "/" && (
-                  <Button variant="secondary" size="sm" asChild>
-                    <Link to="/">Home</Link>
-                  </Button>
-                )}
                 <Button variant="secondary" size="sm" onClick={logout}>
                   <LogOut className="mr-1 h-3.5 w-3.5" />
                   Logout
