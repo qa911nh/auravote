@@ -54,7 +54,7 @@ const Header = () => {
             ) : (
               <button
                 onClick={handleHiddenClick}
-                className="h-7 w-25 rounded-md border-none bg-transparent cursor-default focus:outline-none"
+                className="h-7 w-14 rounded-md border-none bg-transparent cursor-default focus:outline-none"
                 aria-label="Admin"
                 type="button"
               />
