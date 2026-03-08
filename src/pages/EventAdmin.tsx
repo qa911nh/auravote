@@ -33,7 +33,8 @@ import {
   Pause,
   Play,
   Plus,
-  Trash2 } from
+  Trash2,
+  Video } from
 "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -55,6 +56,7 @@ import {
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
+import FullscreenPresent from "@/components/FullscreenPresent";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
@@ -68,6 +70,7 @@ const EventAdmin = () => {
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
+  const [presenting, setPresenting] = useState<{ type: "poll"; poll: Poll; results: Record<number, number> } | { type: "comment"; question: Question } | null>(null);
 
   const voterId = getVoterId();
 
@@ -317,6 +320,18 @@ const EventAdmin = () => {
                               variant="ghost"
                               size="icon"
                               className="h-7 w-7"
+                              onClick={() => setPresenting({ type: "comment", question: q })}>
+                              <Video className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Present</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
                               onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}>
                               <Star className={`h-3.5 w-3.5 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
                             </Button>
@@ -475,6 +490,7 @@ const EventAdmin = () => {
               const results = pollResults[poll.id] ?? {};
               const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
               const hasVoted = votedPolls[poll.id] !== undefined;
+              const showResults = isAdmin || hasVoted || totalVotes > 0;
               return (
                 <Card key={poll.id}>
                   <CardContent className="p-4">
@@ -491,6 +507,18 @@ const EventAdmin = () => {
                         </Badge>
                         {isAdmin && (
                           <>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={() => setPresenting({ type: "poll", poll, results })}>
+                                  <Video className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Present</TooltipContent>
+                            </Tooltip>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button
@@ -586,7 +614,7 @@ const EventAdmin = () => {
                                 : "hover:bg-secondary disabled:opacity-60"
                             }`}
                           >
-                            {(hasVoted || totalVotes > 0) && (
+                            {showResults && (
                               <div
                                 className="absolute inset-0 bg-primary/10 transition-all duration-300"
                                 style={{ width: `${pct}%` }}
@@ -599,7 +627,7 @@ const EventAdmin = () => {
                               </span>
                             </span>
                             <span className="relative flex-1">{option}</span>
-                            {(hasVoted || totalVotes > 0) && (
+                            {showResults && (
                               <span className="relative text-xs font-semibold text-muted-foreground ml-2">
                                 {count} ({pct}%)
                               </span>
@@ -627,6 +655,9 @@ const EventAdmin = () => {
           onCreated={(question) => setQuestions((prev) => [question, ...prev])} />
         
       </main>
+      {presenting && (
+        <FullscreenPresent item={presenting} onClose={() => setPresenting(null)} />
+      )}
     </div>);
 
 };
