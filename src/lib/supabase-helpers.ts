@@ -37,13 +37,13 @@ export async function fetchEventByCode(code: string): Promise<Event | null> {
 
 export async function createEvent(event: {
   title: string;
-  code: string;
   pin: string | null;
   moderation_enabled: boolean;
 }): Promise<Event> {
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   const { data, error } = await db
     .from("events")
-    .insert(event)
+    .insert({ ...event, code })
     .select()
     .single();
   if (error) throw error;

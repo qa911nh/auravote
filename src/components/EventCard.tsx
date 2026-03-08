@@ -13,14 +13,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { MessageSquare, BarChart3, Lock, Copy, Trash2, Sparkles } from "lucide-react";
+import { MessageSquare, BarChart3, Lock, Trash2, Sparkles } from "lucide-react";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
 import type { Event } from "@/lib/types";
-import { toast } from "sonner";
+
 
 interface EventCardProps {
   event: Event;
@@ -29,17 +29,11 @@ interface EventCardProps {
 }
 
 const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
-  const copyCode = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigator.clipboard.writeText(event.code);
-    toast.success("Event code copied!");
-  };
 
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     onDelete?.(event.id);
-    toast.success("Event deleted");
   };
 
   return (
@@ -130,13 +124,6 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
               </span>
               {event.pin && <Lock className="h-3.5 w-3.5" />}
             </div>
-            <button
-              onClick={copyCode}
-              className="flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-xs font-mono font-semibold text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-            >
-              {event.code}
-              <Copy className="h-3 w-3" />
-            </button>
           </div>
         </CardContent>
       </Card>
