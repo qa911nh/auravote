@@ -1,11 +1,23 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import CreatePollDialog from "@/components/CreatePollDialog";
+import CreateQuestionDialog from "@/components/CreateQuestionDialog";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   MessageSquare,
   BarChart3,
@@ -17,6 +29,7 @@ import {
   Pause,
   Play,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -26,6 +39,7 @@ import {
   fetchPolls,
   updateEventStatus,
   updateQuestion,
+  deleteQuestion,
 } from "@/lib/supabase-helpers";
 
 const EventAdmin = () => {
