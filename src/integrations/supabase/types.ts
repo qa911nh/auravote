@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocked_ips: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          ip_address: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          ip_address: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          ip_address?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocked_ips_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           code: string
@@ -155,6 +184,7 @@ export type Database = {
           created_at: string
           event_id: string
           id: string
+          ip_address: string | null
           is_answered: boolean
           is_approved: boolean
           is_hidden: boolean
@@ -167,6 +197,7 @@ export type Database = {
           created_at?: string
           event_id: string
           id?: string
+          ip_address?: string | null
           is_answered?: boolean
           is_approved?: boolean
           is_hidden?: boolean
@@ -179,6 +210,7 @@ export type Database = {
           created_at?: string
           event_id?: string
           id?: string
+          ip_address?: string | null
           is_answered?: boolean
           is_approved?: boolean
           is_hidden?: boolean
