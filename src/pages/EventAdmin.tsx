@@ -604,18 +604,11 @@ const EventAdmin = () => {
                       )}
                       <div className="mb-3 flex items-center justify-between">
                         <p className="font-medium">{poll.question}</p>
-                        <div className="flex items-center gap-2">
-                          {totalVotes > 0 && (
-                            <span className="text-xs text-muted-foreground">
-                              {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
-                            </span>
-                          )}
-                          {!isAdmin && (
-                            <Badge variant={poll.is_active ? "default" : "secondary"}>
-                              {poll.is_active ? "Active" : "Closed"}
-                            </Badge>
-                          )}
-                        </div>
+                        {!isAdmin && (
+                          <Badge variant={poll.is_active ? "default" : "secondary"}>
+                            {poll.is_active ? "Active" : "Closed"}
+                          </Badge>
+                        )}
                       </div>
                       <div className="space-y-2">
                         {poll.options.map((option, i) => {
@@ -655,6 +648,11 @@ const EventAdmin = () => {
                           );
                         })}
                       </div>
+                      {totalVotes > 0 && (
+                        <p className="mt-2 text-xs text-muted-foreground text-left">
+                          {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
+                        </p>
+                      )}
                     </CardContent>
                   </Card>
                 );
