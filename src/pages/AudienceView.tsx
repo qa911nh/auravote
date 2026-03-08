@@ -348,72 +348,94 @@ const AudienceView = () => {
                 This event is paused — voting is disabled.
               </div>
             )}
-            {polls.map((poll) => {
-              const results = pollResults[poll.id] ?? {};
-              const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
-              const hasVoted = votedPolls[poll.id] !== undefined;
+            {(() => {
+              const activePolls = polls.filter((p) => p.is_active);
+              const closedPolls = polls.filter((p) => !p.is_active);
+
+              const renderPoll = (poll: Poll, isClosed = false) => {
+                const results = pollResults[poll.id] ?? {};
+                const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
+                const hasVoted = votedPolls[poll.id] !== undefined;
+
+                return (
+                  <Card key={poll.id} className={isClosed ? "opacity-60" : ""}>
+                    <CardContent className="p-4">
+                      <div className="mb-3 flex items-center justify-between">
+                        <p className="font-medium">{poll.question}</p>
+                        {!poll.is_active ? (
+                          <Badge variant="secondary">Closed</Badge>
+                        ) : !hasVoted ? (
+                          <Badge variant="default">Open</Badge>
+                        ) : null}
+                      </div>
+                      <div className="space-y-2">
+                        {poll.options.map((option, i) => {
+                          const voted = votedPolls[poll.id] === i;
+                          const count = results[i] ?? 0;
+                          const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                          const showResults = hasVoted || isClosed;
+
+                          return (
+                            <button
+                              key={i}
+                              disabled={isPaused || !poll.is_active}
+                              onClick={() => handleVotePoll(poll.id, i)}
+                              className={`relative flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left overflow-hidden ${
+                                voted
+                                  ? "border-primary bg-accent text-accent-foreground font-medium"
+                                  : "hover:bg-secondary disabled:opacity-60"
+                              }`}
+                            >
+                              {showResults && (
+                                <div
+                                  className="absolute inset-0 bg-primary/10 transition-all duration-300"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              )}
+                              <span className="relative flex items-center gap-2">
+                                {voted && (
+                                  <Check className="h-4 w-4 text-primary shrink-0" />
+                                )}
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
+                                  {String.fromCharCode(65 + i)}
+                                </span>
+                              </span>
+                              <span className="relative flex-1">{option}</span>
+                              {showResults && (
+                                <span className="relative text-xs font-semibold text-muted-foreground ml-2">
+                                  {pct}%
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {(hasVoted || isClosed) && totalVotes > 0 && (
+                        <p className="mt-2 text-xs text-muted-foreground text-right">
+                          {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              };
 
               return (
-                <Card key={poll.id}>
-                  <CardContent className="p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <p className="font-medium">{poll.question}</p>
-                      {!poll.is_active ? (
-                        <Badge variant="secondary">Closed</Badge>
-                      ) : !hasVoted ? (
-                        <Badge variant="default">Open</Badge>
-                      ) : null}
-                    </div>
-                    <div className="space-y-2">
-                      {poll.options.map((option, i) => {
-                        const voted = votedPolls[poll.id] === i;
-                        const count = results[i] ?? 0;
-                        const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-
-                        return (
-                          <button
-                            key={i}
-                            disabled={isPaused || !poll.is_active}
-                            onClick={() => handleVotePoll(poll.id, i)}
-                            className={`relative flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left overflow-hidden ${
-                              voted
-                                ? "border-primary bg-accent text-accent-foreground font-medium"
-                                : "hover:bg-secondary disabled:opacity-60"
-                            }`}
-                          >
-                            {hasVoted && (
-                              <div
-                                className="absolute inset-0 bg-primary/10 transition-all duration-300"
-                                style={{ width: `${pct}%` }}
-                              />
-                            )}
-                            <span className="relative flex items-center gap-2">
-                              {voted && (
-                                <Check className="h-4 w-4 text-primary shrink-0" />
-                              )}
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
-                                {String.fromCharCode(65 + i)}
-                              </span>
-                            </span>
-                            <span className="relative flex-1">{option}</span>
-                            {hasVoted && (
-                              <span className="relative text-xs font-semibold text-muted-foreground ml-2">
-                                {pct}%
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {hasVoted && totalVotes > 0 && (
-                      <p className="mt-2 text-xs text-muted-foreground text-right">
-                        {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
+                <>
+                  {activePolls.map((p) => renderPoll(p))}
+                  {closedPolls.length > 0 && (
+                    <>
+                      <div className="flex items-center gap-3 py-2">
+                        <Separator className="flex-1" />
+                        <span className="text-xs font-medium text-muted-foreground">Closed</span>
+                        <Separator className="flex-1" />
+                      </div>
+                      {closedPolls.map((p) => renderPoll(p, true))}
+                    </>
+                  )}
+                </>
               );
-            })}
+            })()}
           </TabsContent>
         </Tabs>
       </main>
