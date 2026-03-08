@@ -22,6 +22,10 @@ const Dashboard = () => {
     setEvents((prev) => [event, ...prev]);
   };
 
+  const handleDelete = (eventId: string) => {
+    setEvents((prev) => prev.filter((e) => e.id !== eventId));
+  };
+
   const liveEvents = events.filter((e) => e.status === "live" || e.status === "paused");
   const endedEvents = events.filter((e) => e.status === "ended");
 
@@ -50,7 +54,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {liveEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <EventCard key={event.id} event={event} onDelete={handleDelete} />
               ))}
             </div>
           </section>
@@ -63,7 +67,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {endedEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <EventCard key={event.id} event={event} onDelete={handleDelete} />
               ))}
             </div>
           </section>
