@@ -210,9 +210,6 @@ const AudienceView = () => {
       <Header />
       <main className="mx-auto max-w-2xl px-6 py-8">
         <div className="mb-6 text-center">
-          <Badge variant="outline" className="mb-2 font-mono text-sm">
-            {event.code}
-          </Badge>
           <h1 className="text-xl font-bold">{event.title}</h1>
         </div>
 
