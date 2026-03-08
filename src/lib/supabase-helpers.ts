@@ -98,10 +98,19 @@ export async function createQuestion(q: {
 
 export async function updateQuestion(
   id: string,
-  updates: Partial<Pick<Question, "is_answered" | "is_highlighted" | "is_hidden" | "is_approved">>
+  updates: Partial<Pick<Question, "is_answered" | "is_highlighted" | "is_hidden" | "is_approved" | "votes">>
 ): Promise<void> {
   const { error } = await db.from("questions").update(updates).eq("id", id);
   if (error) throw error;
+}
+
+export async function voteQuestion(id: string, delta: 1 | -1): Promise<number> {
+  const { data: q, error: fetchErr } = await db.from("questions").select("votes").eq("id", id).single();
+  if (fetchErr) throw fetchErr;
+  const newVotes = (q.votes ?? 0) + delta;
+  const { error } = await db.from("questions").update({ votes: newVotes }).eq("id", id);
+  if (error) throw error;
+  return newVotes;
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
