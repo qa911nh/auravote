@@ -78,10 +78,26 @@ export function useEventRealtime({
         { event: "*", schema: "public", table: "poll_responses" },
         async (payload: any) => {
           const pollId = payload.new?.poll_id ?? payload.old?.poll_id;
-          if (!pollId) return;
-          // Check against current polls via ref
+
+          // DELETE payloads may not include poll_id unless replica identity is FULL.
+          // In that case, refresh all polls for this event so unvotes stay in sync across devices.
+          if (!pollId) {
+            try {
+              await Promise.all(
+                pollsRef.current.map(async (poll) => {
+                  const results = await getPollResults(poll.id);
+                  setPollResults((prev) => ({ ...prev, [poll.id]: results }));
+                })
+              );
+            } catch {
+              // ignore
+            }
+            return;
+          }
+
           const belongsToEvent = pollsRef.current.some((p) => p.id === pollId);
           if (!belongsToEvent) return;
+
           try {
             const results = await getPollResults(pollId);
             setPollResults((prev) => ({ ...prev, [pollId]: results }));
