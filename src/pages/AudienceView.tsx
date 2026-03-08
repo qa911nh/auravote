@@ -82,22 +82,34 @@ const AudienceView = () => {
     }
   };
 
-  const handleToggleVote = async (questionId: string) => {
+  const handleVote = async (id: string, direction: "up" | "down") => {
+    if (isPaused) return;
+    const current = voteState[id] ?? null;
+    let delta: 1 | -1;
+
+    if (current === direction) {
+      delta = direction === "up" ? -1 : 1;
+      setVoteState((prev) => ({ ...prev, [id]: null }));
+    } else {
+      if (current === null) {
+        delta = direction === "up" ? 1 : -1;
+      } else {
+        const undoDelta: 1 | -1 = current === "up" ? -1 : 1;
+        try {
+          const intermediate = await voteQuestion(id, undoDelta);
+          setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: intermediate } : q)));
+        } catch {
+          toast.error("Failed to vote");
+          return;
+        }
+        delta = direction === "up" ? 1 : -1;
+      }
+      setVoteState((prev) => ({ ...prev, [id]: direction }));
+    }
+
     try {
-      const voted = await toggleQuestionVote(questionId, voterId);
-      setVotedQuestions((prev) => {
-        const next = new Set(prev);
-        if (voted) next.add(questionId);
-        else next.delete(questionId);
-        return next;
-      });
-      setQuestions((prev) =>
-        prev.map((q) =>
-          q.id === questionId
-            ? { ...q, votes: q.votes + (voted ? 1 : -1) }
-            : q
-        )
-      );
+      const newVotes = await voteQuestion(id, delta);
+      setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q)));
     } catch {
       toast.error("Failed to vote");
     }
