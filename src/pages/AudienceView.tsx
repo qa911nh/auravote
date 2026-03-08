@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { useParams } from "react-router-dom";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -75,6 +76,15 @@ const AudienceView = () => {
         setLoading(false);
       });
   }, [eventCode, voterId]);
+
+  useEventRealtime({
+    eventId: event?.id,
+    setQuestions,
+    setPolls,
+    setPollResults,
+    polls,
+    setEvent,
+  });
 
   const isPaused = event?.status === "paused";
 

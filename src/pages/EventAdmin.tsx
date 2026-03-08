@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
 import { useAdmin } from "@/contexts/AdminContext";
@@ -96,6 +97,14 @@ const EventAdmin = () => {
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
   }, [eventId, voterId]);
+
+  useEventRealtime({
+    eventId,
+    setQuestions,
+    setPolls,
+    setPollResults,
+    polls,
+  });
 
   const handleVotePoll = async (pollId: string, optionIndex: number) => {
     const alreadyVoted = votedPolls[pollId];
