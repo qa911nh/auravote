@@ -39,7 +39,7 @@ const FullscreenPresent = ({ item, onClose }: FullscreenPresentProps) => {
             })}
           </div>
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            {Object.values(item.results).reduce((s, c) => s + c, 0)} total votes — click anywhere to close
+            {Object.values(item.results).reduce((s, c) => s + c, 0)} total votes
           </p>
         </div>
       )}
@@ -49,7 +49,7 @@ const FullscreenPresent = ({ item, onClose }: FullscreenPresentProps) => {
           <p className="text-xl text-muted-foreground">
             — {item.question.author_name ?? "Anonymous"}
           </p>
-          <p className="mt-8 text-sm text-muted-foreground">Click anywhere to close</p>
+          
         </div>
       )}
     </div>
