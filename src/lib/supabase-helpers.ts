@@ -72,6 +72,33 @@ export async function updateEventTitle(id: string, title: string): Promise<void>
 }
 
 export async function deleteEvent(id: string): Promise<void> {
+  const { data: polls, error: pollsErr } = await db.from("polls").select("id").eq("event_id", id);
+  if (pollsErr) throw pollsErr;
+
+  const pollIds = (polls ?? []).map((p: { id: string }) => p.id);
+  if (pollIds.length > 0) {
+    const { error: deletePollResponsesErr } = await db.from("poll_responses").delete().in("poll_id", pollIds);
+    if (deletePollResponsesErr) throw deletePollResponsesErr;
+  }
+
+  const { error: deletePollsErr } = await db.from("polls").delete().eq("event_id", id);
+  if (deletePollsErr) throw deletePollsErr;
+
+  const { data: questions, error: questionsErr } = await db.from("questions").select("id").eq("event_id", id);
+  if (questionsErr) throw questionsErr;
+
+  const questionIds = (questions ?? []).map((q: { id: string }) => q.id);
+  if (questionIds.length > 0) {
+    const { error: deleteQuestionVotesErr } = await db
+      .from("question_votes")
+      .delete()
+      .in("question_id", questionIds);
+    if (deleteQuestionVotesErr) throw deleteQuestionVotesErr;
+  }
+
+  const { error: deleteQuestionsErr } = await db.from("questions").delete().eq("event_id", id);
+  if (deleteQuestionsErr) throw deleteQuestionsErr;
+
   const { error } = await db.from("events").delete().eq("id", id);
   if (error) throw error;
 }
