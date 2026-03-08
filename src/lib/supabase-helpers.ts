@@ -55,6 +55,11 @@ export async function updateEventStatus(id: string, status: Event["status"]): Pr
   if (error) throw error;
 }
 
+export async function updateEventTitle(id: string, title: string): Promise<void> {
+  const { error } = await db.from("events").update({ title }).eq("id", id);
+  if (error) throw error;
+}
+
 export async function deleteEvent(id: string): Promise<void> {
   const { error } = await db.from("events").delete().eq("id", id);
   if (error) throw error;
