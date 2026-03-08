@@ -13,6 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Event } from "@/lib/types";
 import { generateEventCode } from "@/lib/mock-data";
+import { createEvent } from "@/lib/supabase-helpers";
+import { toast } from "sonner";
 
 interface CreateEventDialogProps {
   open: boolean;
@@ -24,28 +26,28 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
   const [title, setTitle] = useState("");
   const [pin, setPin] = useState("");
   const [moderation, setModeration] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!title.trim()) return;
-
-    const newEvent: Event = {
-      id: crypto.randomUUID(),
-      title: title.trim(),
-      code: generateEventCode(),
-      pin: pin.trim() || null,
-      status: "live",
-      moderation_enabled: moderation,
-      created_by: "user-1",
-      created_at: new Date().toISOString(),
-      question_count: 0,
-      poll_count: 0,
-    };
-
-    onCreated(newEvent);
-    setTitle("");
-    setPin("");
-    setModeration(false);
-    onOpenChange(false);
+    setSubmitting(true);
+    try {
+      const newEvent = await createEvent({
+        title: title.trim(),
+        code: generateEventCode(),
+        pin: pin.trim() || null,
+        moderation_enabled: moderation,
+      });
+      onCreated(newEvent);
+      setTitle("");
+      setPin("");
+      setModeration(false);
+      onOpenChange(false);
+    } catch {
+      toast.error("Failed to create event");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -98,8 +100,8 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleCreate} disabled={!title.trim()}>
-            Create Event
+          <Button onClick={handleCreate} disabled={!title.trim() || submitting}>
+            {submitting ? "Creating…" : "Create Event"}
           </Button>
         </DialogFooter>
       </DialogContent>

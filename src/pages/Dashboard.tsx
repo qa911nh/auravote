@@ -1,18 +1,27 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import Header from "@/components/Header";
 import EventCard from "@/components/EventCard";
 import CreateEventDialog from "@/components/CreateEventDialog";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { mockEvents } from "@/lib/mock-data";
 import type { Event } from "@/lib/types";
 import { useAdmin } from "@/contexts/AdminContext";
+import { fetchEvents, deleteEvent as deleteEventDb } from "@/lib/supabase-helpers";
+import { toast } from "sonner";
 
 const Dashboard = () => {
   const { isAdmin } = useAdmin();
-  const [events, setEvents] = useState<Event[]>(mockEvents);
+  const [events, setEvents] = useState<Event[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchEvents()
+      .then(setEvents)
+      .catch(() => toast.error("Failed to load events"))
+      .finally(() => setLoading(false));
+  }, []);
 
   if (!isAdmin) {
     return <Navigate to="/" replace />;
@@ -22,8 +31,13 @@ const Dashboard = () => {
     setEvents((prev) => [event, ...prev]);
   };
 
-  const handleDelete = (eventId: string) => {
-    setEvents((prev) => prev.filter((e) => e.id !== eventId));
+  const handleDelete = async (eventId: string) => {
+    try {
+      await deleteEventDb(eventId);
+      setEvents((prev) => prev.filter((e) => e.id !== eventId));
+    } catch {
+      toast.error("Failed to delete event");
+    }
   };
 
   const liveEvents = events.filter((e) => e.status === "live" || e.status === "paused");
@@ -47,7 +61,11 @@ const Dashboard = () => {
           </Button>
         </div>
 
-        {liveEvents.length > 0 && (
+        {loading && (
+          <p className="text-center text-muted-foreground py-10">Loading events…</p>
+        )}
+
+        {!loading && liveEvents.length > 0 && (
           <section className="mb-10">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Live Now
@@ -60,7 +78,7 @@ const Dashboard = () => {
           </section>
         )}
 
-        {endedEvents.length > 0 && (
+        {!loading && endedEvents.length > 0 && (
           <section>
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Past Events
@@ -73,7 +91,7 @@ const Dashboard = () => {
           </section>
         )}
 
-        {events.length === 0 && (
+        {!loading && events.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <p className="text-lg font-medium text-muted-foreground">No events yet</p>
             <p className="mb-4 text-sm text-muted-foreground">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -7,36 +7,130 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThumbsUp, MessageSquare, BarChart3, Send } from "lucide-react";
-import { mockEvents, mockQuestions, mockPolls } from "@/lib/mock-data";
+import { toast } from "sonner";
+import { getVoterId } from "@/lib/mock-data";
+import type { Event, Question, Poll } from "@/lib/types";
+import {
+  fetchEventByCode,
+  fetchQuestions,
+  fetchPolls,
+  createQuestion,
+  toggleQuestionVote,
+  getVotedQuestionIds,
+  votePoll as votePollDb,
+  getVotedPolls,
+} from "@/lib/supabase-helpers";
 
 const AudienceView = () => {
   const { eventCode } = useParams();
-  const event = mockEvents.find((e) => e.code === eventCode);
-  const isPaused = event?.status === "paused";
+  const [event, setEvent] = useState<Event | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [polls, setPolls] = useState<Poll[]>([]);
+  const [loading, setLoading] = useState(true);
   const [newQuestion, setNewQuestion] = useState("");
   const [name, setName] = useState("");
-  const [questions] = useState(mockQuestions);
-  const [polls] = useState(mockPolls);
   const [votedQuestions, setVotedQuestions] = useState<Set<string>>(new Set());
-  const [votedPolls, setVotedPolls] = useState<Record<string, number>>({});
+  const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
 
-  const handleSubmitQuestion = () => {
-    if (!newQuestion.trim()) return;
-    setNewQuestion("");
+  const voterId = getVoterId();
+
+  useEffect(() => {
+    if (!eventCode) return;
+    fetchEventByCode(eventCode)
+      .then(async (ev) => {
+        if (!ev) {
+          setLoading(false);
+          return;
+        }
+        setEvent(ev);
+        const [qs, ps, vq, vp] = await Promise.all([
+          fetchQuestions(ev.id),
+          fetchPolls(ev.id),
+          getVotedQuestionIds(ev.id, voterId),
+          getVotedPolls(ev.id, voterId),
+        ]);
+        setQuestions(qs);
+        setPolls(ps);
+        setVotedQuestions(vq);
+        setVotedPollsState(vp);
+        setLoading(false);
+      })
+      .catch(() => {
+        toast.error("Failed to load event");
+        setLoading(false);
+      });
+  }, [eventCode, voterId]);
+
+  const isPaused = event?.status === "paused";
+
+  const handleSubmitQuestion = async () => {
+    if (!newQuestion.trim() || !event) return;
+    try {
+      const q = await createQuestion({
+        event_id: event.id,
+        text: newQuestion.trim(),
+        author_name: name.trim() || null,
+        is_approved: !event.moderation_enabled,
+      });
+      setQuestions((prev) => [q, ...prev]);
+      setNewQuestion("");
+      toast.success(event.moderation_enabled ? "Question submitted for review" : "Question posted!");
+    } catch {
+      toast.error("Failed to submit question");
+    }
   };
 
-  const toggleVote = (questionId: string) => {
-    setVotedQuestions((prev) => {
-      const next = new Set(prev);
-      if (next.has(questionId)) next.delete(questionId);
-      else next.add(questionId);
-      return next;
-    });
+  const handleToggleVote = async (questionId: string) => {
+    try {
+      const voted = await toggleQuestionVote(questionId, voterId);
+      setVotedQuestions((prev) => {
+        const next = new Set(prev);
+        if (voted) next.add(questionId);
+        else next.delete(questionId);
+        return next;
+      });
+      setQuestions((prev) =>
+        prev.map((q) =>
+          q.id === questionId
+            ? { ...q, votes: q.votes + (voted ? 1 : -1) }
+            : q
+        )
+      );
+    } catch {
+      toast.error("Failed to vote");
+    }
   };
 
-  const votePoll = (pollId: string, optionIndex: number) => {
-    setVotedPolls((prev) => ({ ...prev, [pollId]: optionIndex }));
+  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+    try {
+      await votePollDb(pollId, optionIndex, voterId);
+      setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
+    } catch {
+      toast.error("Failed to vote on poll");
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="mx-auto max-w-2xl px-6 py-8">
+          <p className="text-center text-muted-foreground">Loading…</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="mx-auto max-w-2xl px-6 py-8">
+          <p className="text-center text-muted-foreground">Event not found</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,9 +138,9 @@ const AudienceView = () => {
       <main className="mx-auto max-w-2xl px-6 py-8">
         <div className="mb-6 text-center">
           <Badge variant="outline" className="mb-2 font-mono text-sm">
-            {eventCode}
+            {event.code}
           </Badge>
-          <h1 className="text-xl font-bold">Q1 All-Hands Meeting</h1>
+          <h1 className="text-xl font-bold">{event.title}</h1>
         </div>
 
         <Tabs defaultValue="polls">
@@ -89,7 +183,6 @@ const AudienceView = () => {
               </Card>
             )}
 
-            {/* Question list */}
             {questions
               .filter((q) => q.is_approved && !q.is_hidden)
               .sort((a, b) => b.votes - a.votes)
@@ -100,7 +193,7 @@ const AudienceView = () => {
                 >
                   <CardContent className="flex items-start gap-3 p-4">
                     <button
-                      onClick={() => !isPaused && toggleVote(q.id)}
+                      onClick={() => !isPaused && handleToggleVote(q.id)}
                       disabled={isPaused}
                       className={`flex flex-col items-center gap-0.5 rounded-md px-2 py-1 transition-colors ${
                         isPaused
@@ -111,9 +204,7 @@ const AudienceView = () => {
                       }`}
                     >
                       <ThumbsUp className="h-4 w-4" />
-                      <span className="text-xs font-semibold">
-                        {q.votes + (votedQuestions.has(q.id) ? 1 : 0)}
-                      </span>
+                      <span className="text-xs font-semibold">{q.votes}</span>
                     </button>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm">{q.text}</p>
@@ -148,7 +239,7 @@ const AudienceView = () => {
                         <button
                           key={i}
                           disabled={isPaused || !poll.is_active || votedPolls[poll.id] !== undefined}
-                          onClick={() => votePoll(poll.id, i)}
+                          onClick={() => handleVotePoll(poll.id, i)}
                           className={`flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left ${
                             voted
                               ? "border-primary bg-accent text-accent-foreground font-medium"

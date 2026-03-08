@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,38 +12,98 @@ import {
   Star,
   Check,
   EyeOff,
-  ArrowLeft,
   Copy,
   Pause,
-  Play } from
-"lucide-react";
-import { mockEvents, mockQuestions, mockPolls } from "@/lib/mock-data";
+  Play,
+} from "lucide-react";
 import { toast } from "sonner";
-import type { Event } from "@/lib/types";
+import type { Event, Question, Poll } from "@/lib/types";
+import {
+  fetchEventById,
+  fetchQuestions,
+  fetchPolls,
+  updateEventStatus,
+  updateQuestion,
+} from "@/lib/supabase-helpers";
 
 const EventAdmin = () => {
   const { eventId } = useParams();
-  const foundEvent = mockEvents.find((e) => e.id === eventId) ?? mockEvents[0];
-  const [event, setEvent] = useState<Event>(foundEvent);
-  const [questions] = useState(mockQuestions.filter((q) => q.event_id === event.id));
-  const [polls] = useState(mockPolls.filter((p) => p.event_id === event.id));
+  const [event, setEvent] = useState<Event | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [polls, setPolls] = useState<Poll[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!eventId) return;
+    Promise.all([
+      fetchEventById(eventId),
+      fetchQuestions(eventId),
+      fetchPolls(eventId),
+    ])
+      .then(([ev, qs, ps]) => {
+        setEvent(ev);
+        setQuestions(qs);
+        setPolls(ps);
+      })
+      .catch(() => toast.error("Failed to load event"))
+      .finally(() => setLoading(false));
+  }, [eventId]);
 
   const copyCode = () => {
+    if (!event) return;
     navigator.clipboard.writeText(event.code);
     toast.success("Event code copied!");
   };
+
+  const handleTogglePause = async () => {
+    if (!event) return;
+    const next = event.status === "live" ? "paused" : "live";
+    try {
+      await updateEventStatus(event.id, next);
+      setEvent((prev) => prev ? { ...prev, status: next } : prev);
+      toast.success(next === "paused" ? "Event paused" : "Event resumed");
+    } catch {
+      toast.error("Failed to update event status");
+    }
+  };
+
+  const handleUpdateQuestion = async (id: string, updates: Partial<Pick<Question, "is_answered" | "is_highlighted" | "is_hidden">>) => {
+    try {
+      await updateQuestion(id, updates);
+      setQuestions((prev) =>
+        prev.map((q) => (q.id === id ? { ...q, ...updates } : q))
+      );
+    } catch {
+      toast.error("Failed to update question");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="mx-auto max-w-4xl px-6 py-8">
+          <p className="text-center text-muted-foreground">Loading…</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="mx-auto max-w-4xl px-6 py-8">
+          <p className="text-center text-muted-foreground">Event not found</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-4xl px-6 py-8">
-        
-
-
-
-
-        
-
         <div className="mb-6 flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold">{event.title}</h1>
@@ -52,38 +112,32 @@ const EventAdmin = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {event.status !== "ended" &&
-            <Button
-              variant={event.status === "paused" ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                const next = event.status === "live" ? "paused" : "live";
-                setEvent((prev) => ({ ...prev, status: next }));
-                toast.success(next === "paused" ? "Event paused" : "Event resumed");
-              }}>
-              
-                {event.status === "paused" ?
-              <><Play className="mr-1 h-3.5 w-3.5" /> Resume</> :
-
-              <><Pause className="mr-1 h-3.5 w-3.5" /> Pause</>
-              }
+            {event.status !== "ended" && (
+              <Button
+                variant={event.status === "paused" ? "default" : "outline"}
+                size="sm"
+                onClick={handleTogglePause}
+              >
+                {event.status === "paused" ? (
+                  <><Play className="mr-1 h-3.5 w-3.5" /> Resume</>
+                ) : (
+                  <><Pause className="mr-1 h-3.5 w-3.5" /> Pause</>
+                )}
               </Button>
-            }
+            )}
             <Badge
               className={
-              event.status === "live" ?
-              "bg-status-live text-status-live-foreground" :
-              event.status === "paused" ?
-              "bg-status-ended text-status-ended-foreground" :
-              "bg-status-ended text-status-ended-foreground"
-              }>
-              
+                event.status === "live"
+                  ? "bg-status-live text-status-live-foreground"
+                  : "bg-status-ended text-status-ended-foreground"
+              }
+            >
               {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
             </Badge>
             <button
               onClick={copyCode}
-              className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-mono font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
-              
+              className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-mono font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+            >
               {event.code}
               <Copy className="h-3.5 w-3.5" />
             </button>
@@ -101,13 +155,16 @@ const EventAdmin = () => {
           </TabsList>
 
           <TabsContent value="questions" className="space-y-3 mt-4">
-            {questions.
-            sort((a, b) => b.votes - a.votes).
-            map((q) =>
-            <Card
-              key={q.id}
-              className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}>
-              
+            {questions.length === 0 && (
+              <p className="text-center text-sm text-muted-foreground py-8">No questions yet</p>
+            )}
+            {questions
+              .sort((a, b) => b.votes - a.votes)
+              .map((q) => (
+                <Card
+                  key={q.id}
+                  className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}
+                >
                   <CardContent className="flex items-start gap-4 p-4">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
                       <ThumbsUp className="h-4 w-4 text-muted-foreground" />
@@ -118,34 +175,48 @@ const EventAdmin = () => {
                       <p className="mt-1 text-xs text-muted-foreground">
                         {q.author_name ?? "Anonymous"} ·{" "}
                         {new Date(q.created_at).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit"
-                    })}
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Star
-                      className={`h-4 w-4 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
-                    
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}
+                      >
+                        <Star className={`h-4 w-4 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Check
-                      className={`h-4 w-4 ${q.is_answered ? "text-status-live" : ""}`} />
-                    
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleUpdateQuestion(q.id, { is_answered: !q.is_answered })}
+                      >
+                        <Check className={`h-4 w-4 ${q.is_answered ? "text-status-live" : ""}`} />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleUpdateQuestion(q.id, { is_hidden: !q.is_hidden })}
+                      >
                         <EyeOff className="h-4 w-4" />
                       </Button>
                     </div>
                   </CardContent>
                 </Card>
-            )}
+              ))}
           </TabsContent>
 
           <TabsContent value="polls" className="space-y-4 mt-4">
-            {polls.map((poll) =>
-            <Card key={poll.id}>
+            {polls.length === 0 && (
+              <p className="text-center text-sm text-muted-foreground py-8">No polls yet</p>
+            )}
+            {polls.map((poll) => (
+              <Card key={poll.id}>
                 <CardContent className="p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <p className="font-medium">{poll.question}</p>
@@ -154,26 +225,26 @@ const EventAdmin = () => {
                     </Badge>
                   </div>
                   <div className="space-y-2">
-                    {poll.options.map((option, i) =>
-                  <div
-                    key={i}
-                    className="flex items-center gap-2 rounded-md border p-2 text-sm">
-                    
+                    {poll.options.map((option, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-2 rounded-md border p-2 text-sm"
+                      >
                         <span className="flex h-6 w-6 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
                           {String.fromCharCode(65 + i)}
                         </span>
                         {option}
                       </div>
-                  )}
+                    ))}
                   </div>
                 </CardContent>
               </Card>
-            )}
+            ))}
           </TabsContent>
         </Tabs>
       </main>
-    </div>);
-
+    </div>
+  );
 };
 
 export default EventAdmin;

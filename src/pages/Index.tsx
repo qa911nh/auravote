@@ -1,174 +1,91 @@
 import Header from "@/components/Header";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ThumbsUp, MessageSquare, BarChart3, Send } from "lucide-react";
-import { mockEvents, mockQuestions, mockPolls } from "@/lib/mock-data";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Zap } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { fetchEventByCode } from "@/lib/supabase-helpers";
+import { toast } from "sonner";
 
 const Index = () => {
-  const event = [...mockEvents].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  )[0];
+  const [code, setCode] = useState("");
+  const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const navigate = useNavigate();
 
-  const isPaused = event.status === "paused";
-
-  const [newQuestion, setNewQuestion] = useState("");
-  const [name, setName] = useState("");
-  const [questions] = useState(mockQuestions.filter((q) => q.event_id === event.id));
-  const [polls] = useState(mockPolls.filter((p) => p.event_id === event.id));
-  const [votedQuestions, setVotedQuestions] = useState<Set<string>>(new Set());
-  const [votedPolls, setVotedPolls] = useState<Record<string, number>>({});
-
-  const handleSubmitQuestion = () => {
-    if (!newQuestion.trim()) return;
-    setNewQuestion("");
-  };
-
-  const toggleVote = (questionId: string) => {
-    setVotedQuestions((prev) => {
-      const next = new Set(prev);
-      if (next.has(questionId)) next.delete(questionId);
-      else next.add(questionId);
-      return next;
-    });
-  };
-
-  const votePoll = (pollId: string, optionIndex: number) => {
-    setVotedPolls((prev) => ({ ...prev, [pollId]: optionIndex }));
+  const handleJoin = async () => {
+    if (!code.trim()) return;
+    setChecking(true);
+    try {
+      const event = await fetchEventByCode(code.trim().toUpperCase());
+      if (!event) {
+        toast.error("Event not found");
+        return;
+      }
+      if (event.pin && event.pin !== pin.trim()) {
+        if (!showPin) {
+          setShowPin(true);
+          toast.info("This event requires a PIN");
+          return;
+        }
+        toast.error("Incorrect PIN");
+        return;
+      }
+      navigate(`/audience/${event.code}`);
+    } catch {
+      toast.error("Failed to find event");
+    } finally {
+      setChecking(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-2xl px-6 py-8">
-        <div className="mb-6 text-center">
-          <Badge variant="outline" className="mb-2 font-mono text-sm">
-            {event.code}
-          </Badge>
-          <h1 className="text-xl font-bold">{event.title}</h1>
-        </div>
+      <main className="flex items-center justify-center px-6 py-20">
+        <Card className="w-full max-w-sm">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <Zap className="h-6 w-6 text-primary" />
+            </div>
+            <CardTitle className="text-xl">Join an Event</CardTitle>
+            <CardDescription>Enter the event code shared by your host</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="code">Event Code</Label>
+              <Input
+                id="code"
+                placeholder="e.g. AHM24Q"
+                className="text-center text-lg font-mono tracking-widest uppercase"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+              />
+            </div>
 
-        <Tabs defaultValue="polls">
-          <TabsList className="w-full">
-            <TabsTrigger value="polls" className="flex-1 gap-1.5">
-              <BarChart3 className="h-3.5 w-3.5" /> Polls
-            </TabsTrigger>
-            <TabsTrigger value="questions" className="flex-1 gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5" /> Questions
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="questions" className="mt-4 space-y-4">
-            {isPaused && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
-                This event is paused — voting and new questions are disabled.
+            {showPin && (
+              <div className="space-y-2">
+                <Label htmlFor="pin">PIN</Label>
+                <Input
+                  id="pin"
+                  placeholder="Enter PIN"
+                  className="text-center tracking-widest"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                />
               </div>
             )}
-            {!isPaused && (
-              <Card>
-                <CardContent className="p-4 space-y-3">
-                  <Input
-                    placeholder="Your name (optional)"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="text-sm"
-                  />
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Type your question…"
-                      value={newQuestion}
-                      onChange={(e) => setNewQuestion(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()}
-                    />
-                    <Button size="icon" onClick={handleSubmitQuestion} disabled={!newQuestion.trim()}>
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
 
-            {questions
-              .filter((q) => q.is_approved && !q.is_hidden)
-              .sort((a, b) => b.votes - a.votes)
-              .map((q) => (
-                <Card
-                  key={q.id}
-                  className={q.is_highlighted ? "border-primary/50 bg-accent" : ""}
-                >
-                  <CardContent className="flex items-start gap-3 p-4">
-                    <button
-                      onClick={() => !isPaused && toggleVote(q.id)}
-                      disabled={isPaused}
-                      className={`flex flex-col items-center gap-0.5 rounded-md px-2 py-1 transition-colors ${
-                        isPaused
-                          ? "opacity-50 cursor-not-allowed bg-secondary text-secondary-foreground"
-                          : votedQuestions.has(q.id)
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-secondary-foreground hover:bg-accent"
-                      }`}
-                    >
-                      <ThumbsUp className="h-4 w-4" />
-                      <span className="text-xs font-semibold">
-                        {q.votes + (votedQuestions.has(q.id) ? 1 : 0)}
-                      </span>
-                    </button>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm">{q.text}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {q.author_name ?? "Anonymous"}
-                        {q.is_answered && (
-                          <Badge variant="secondary" className="ml-2 text-[10px]">
-                            Answered
-                          </Badge>
-                        )}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-          </TabsContent>
-
-          <TabsContent value="polls" className="mt-4 space-y-4">
-            {polls.map((poll) => (
-              <Card key={poll.id}>
-                <CardContent className="p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="font-medium">{poll.question}</p>
-                    <Badge variant={poll.is_active ? "default" : "secondary"}>
-                      {poll.is_active ? "Vote now" : "Closed"}
-                    </Badge>
-                  </div>
-                  <div className="space-y-2">
-                    {poll.options.map((option, i) => {
-                      const voted = votedPolls[poll.id] === i;
-                      return (
-                        <button
-                          key={i}
-                          disabled={isPaused || !poll.is_active || votedPolls[poll.id] !== undefined}
-                          onClick={() => votePoll(poll.id, i)}
-                          className={`flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left ${
-                            voted
-                              ? "border-primary bg-accent text-accent-foreground font-medium"
-                              : "hover:bg-secondary disabled:opacity-60"
-                          }`}
-                        >
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
-                            {String.fromCharCode(65 + i)}
-                          </span>
-                          {option}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </TabsContent>
-        </Tabs>
+            <Button className="w-full" size="lg" onClick={handleJoin} disabled={!code.trim() || checking}>
+              {checking ? "Joining…" : "Join"}
+            </Button>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );
