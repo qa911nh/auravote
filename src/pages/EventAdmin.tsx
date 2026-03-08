@@ -14,13 +14,17 @@ import {
   EyeOff,
   ArrowLeft,
   Copy,
+  Pause,
+  Play,
 } from "lucide-react";
 import { mockEvents, mockQuestions, mockPolls } from "@/lib/mock-data";
 import { toast } from "sonner";
+import type { Event } from "@/lib/types";
 
 const EventAdmin = () => {
   const { eventId } = useParams();
-  const event = mockEvents.find((e) => e.id === eventId) ?? mockEvents[0];
+  const foundEvent = mockEvents.find((e) => e.id === eventId) ?? mockEvents[0];
+  const [event, setEvent] = useState<Event>(foundEvent);
   const [questions] = useState(mockQuestions.filter((q) => q.event_id === event.id));
   const [polls] = useState(mockPolls.filter((p) => p.event_id === event.id));
 
@@ -48,14 +52,33 @@ const EventAdmin = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            {event.status !== "ended" && (
+              <Button
+                variant={event.status === "paused" ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  const next = event.status === "live" ? "paused" : "live";
+                  setEvent((prev) => ({ ...prev, status: next }));
+                  toast.success(next === "paused" ? "Event paused" : "Event resumed");
+                }}
+              >
+                {event.status === "paused" ? (
+                  <><Play className="mr-1 h-3.5 w-3.5" /> Resume</>
+                ) : (
+                  <><Pause className="mr-1 h-3.5 w-3.5" /> Pause</>
+                )}
+              </Button>
+            )}
             <Badge
               className={
                 event.status === "live"
                   ? "bg-status-live text-status-live-foreground"
+                  : event.status === "paused"
+                  ? "bg-status-ended text-status-ended-foreground"
                   : "bg-status-ended text-status-ended-foreground"
               }
             >
-              {event.status === "live" ? "● Live" : "Ended"}
+              {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
             </Badge>
             <button
               onClick={copyCode}

@@ -3,7 +3,7 @@ export interface Event {
   title: string;
   code: string;
   pin: string | null;
-  status: "live" | "ended";
+  status: "live" | "paused" | "ended";
   moderation_enabled: boolean;
   created_by: string;
   created_at: string;

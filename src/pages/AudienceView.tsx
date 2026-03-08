@@ -7,10 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThumbsUp, MessageSquare, BarChart3, Send } from "lucide-react";
-import { mockQuestions, mockPolls } from "@/lib/mock-data";
+import { mockEvents, mockQuestions, mockPolls } from "@/lib/mock-data";
 
 const AudienceView = () => {
   const { eventCode } = useParams();
+  const event = mockEvents.find((e) => e.code === eventCode);
+  const isPaused = event?.status === "paused";
   const [newQuestion, setNewQuestion] = useState("");
   const [name, setName] = useState("");
   const [questions] = useState(mockQuestions);
@@ -58,28 +60,34 @@ const AudienceView = () => {
           </TabsList>
 
           <TabsContent value="questions" className="mt-4 space-y-4">
-            {/* Ask question */}
-            <Card>
-              <CardContent className="p-4 space-y-3">
-                <Input
-                  placeholder="Your name (optional)"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="text-sm"
-                />
-                <div className="flex gap-2">
+            {isPaused && (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
+                This event is paused — voting and new questions are disabled.
+              </div>
+            )}
+            {!isPaused && (
+              <Card>
+                <CardContent className="p-4 space-y-3">
                   <Input
-                    placeholder="Type your question…"
-                    value={newQuestion}
-                    onChange={(e) => setNewQuestion(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()}
+                    placeholder="Your name (optional)"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="text-sm"
                   />
-                  <Button size="icon" onClick={handleSubmitQuestion} disabled={!newQuestion.trim()}>
-                    <Send className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Type your question…"
+                      value={newQuestion}
+                      onChange={(e) => setNewQuestion(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()}
+                    />
+                    <Button size="icon" onClick={handleSubmitQuestion} disabled={!newQuestion.trim()}>
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Question list */}
             {questions
@@ -92,9 +100,12 @@ const AudienceView = () => {
                 >
                   <CardContent className="flex items-start gap-3 p-4">
                     <button
-                      onClick={() => toggleVote(q.id)}
+                      onClick={() => !isPaused && toggleVote(q.id)}
+                      disabled={isPaused}
                       className={`flex flex-col items-center gap-0.5 rounded-md px-2 py-1 transition-colors ${
-                        votedQuestions.has(q.id)
+                        isPaused
+                          ? "opacity-50 cursor-not-allowed bg-secondary text-secondary-foreground"
+                          : votedQuestions.has(q.id)
                           ? "bg-primary text-primary-foreground"
                           : "bg-secondary text-secondary-foreground hover:bg-accent"
                       }`}
@@ -136,7 +147,7 @@ const AudienceView = () => {
                       return (
                         <button
                           key={i}
-                          disabled={!poll.is_active || votedPolls[poll.id] !== undefined}
+                          disabled={isPaused || !poll.is_active || votedPolls[poll.id] !== undefined}
                           onClick={() => votePoll(poll.id, i)}
                           className={`flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left ${
                             voted

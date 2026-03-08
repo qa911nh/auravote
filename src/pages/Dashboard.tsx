@@ -22,7 +22,7 @@ const Dashboard = () => {
     setEvents((prev) => [event, ...prev]);
   };
 
-  const liveEvents = events.filter((e) => e.status === "live");
+  const liveEvents = events.filter((e) => e.status === "live" || e.status === "paused");
   const endedEvents = events.filter((e) => e.status === "ended");
 
   return (
