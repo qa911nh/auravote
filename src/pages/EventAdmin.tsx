@@ -236,8 +236,8 @@ const EventAdmin = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-4xl px-6 py-8">
-        <div className="mb-6 flex items-start justify-between">
-          <div>
+        <div className="mb-6">
+          <div className="mb-2">
             <h1 className="text-2xl font-bold">{event.title}</h1>
             <p className="text-sm text-muted-foreground">
               {new Date(event.created_at).toLocaleDateString()}
@@ -249,13 +249,11 @@ const EventAdmin = () => {
               variant={event.status === "paused" ? "default" : "outline"}
               size="sm"
               onClick={handleTogglePause}>
-              
                 {event.status === "paused" ?
               <><Play className="mr-1 h-3.5 w-3.5" /> Resume</> :
-
               <><Pause className="mr-1 h-3.5 w-3.5" /> Pause</>
               }
-              </Button>
+            </Button>
             }
             <Badge
               className={
@@ -263,13 +261,11 @@ const EventAdmin = () => {
               "bg-status-live text-status-live-foreground" :
               "bg-status-ended text-status-ended-foreground"
               }>
-              
               {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
             </Badge>
             <button
               onClick={copyLink}
               className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
-              
               Share Link
               <Copy className="h-3.5 w-3.5" />
             </button>
