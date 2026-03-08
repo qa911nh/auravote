@@ -411,7 +411,7 @@ const AudienceView = () => {
                         })}
                       </div>
                       {(hasVoted || isClosed) && totalVotes > 0 && (
-                        <p className="mt-2 text-xs text-muted-foreground text-right">
+                        <p className="mt-2 text-xs text-muted-foreground text-left">
                           {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
                         </p>
                       )}
