@@ -22,6 +22,10 @@ const Dashboard = () => {
     setEvents((prev) => [event, ...prev]);
   };
 
+  const handleDelete = (eventId: string) => {
+    setEvents((prev) => prev.filter((e) => e.id !== eventId));
+  };
+
   const liveEvents = events.filter((e) => e.status === "live" || e.status === "paused");
   const endedEvents = events.filter((e) => e.status === "ended");
 

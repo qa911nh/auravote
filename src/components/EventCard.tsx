@@ -1,19 +1,39 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquare, BarChart3, Lock, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { MessageSquare, BarChart3, Lock, Copy, Trash2 } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { toast } from "sonner";
 
 interface EventCardProps {
   event: Event;
+  onDelete?: (eventId: string) => void;
 }
 
-const EventCard = ({ event }: EventCardProps) => {
+const EventCard = ({ event, onDelete }: EventCardProps) => {
   const copyCode = (e: React.MouseEvent) => {
     e.preventDefault();
     navigator.clipboard.writeText(event.code);
     toast.success("Event code copied!");
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDelete?.(event.id);
+    toast.success("Event deleted");
   };
 
   return (
@@ -26,17 +46,47 @@ const EventCard = ({ event }: EventCardProps) => {
               {new Date(event.created_at).toLocaleDateString()}
             </p>
           </div>
-          <Badge
-            className={
-              event.status === "live"
-                ? "bg-status-live text-status-live-foreground"
-                : event.status === "paused"
-                ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400"
-                : "bg-status-ended text-status-ended-foreground"
-            }
-          >
-            {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge
+              className={
+                event.status === "live"
+                  ? "bg-status-live text-status-live-foreground"
+                  : event.status === "paused"
+                  ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400"
+                  : "bg-status-ended text-status-ended-foreground"
+              }
+            >
+              {event.status === "live" ? "● Live" : event.status === "paused" ? "⏸ Paused" : "Ended"}
+            </Badge>
+            <AlertDialog>
+              <AlertDialogTrigger asChild onClick={(e) => e.preventDefault()}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent onClick={(e) => e.preventDefault()}>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete "{event.title}"?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. All questions and polls for this event will be permanently removed.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={(e) => e.stopPropagation()}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={handleDelete}
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
