@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Event, Question, Poll } from "@/lib/types";
 import { getPollResults } from "@/lib/supabase-helpers";
@@ -20,14 +20,19 @@ export function useEventRealtime({
   polls,
   setEvent,
 }: UseEventRealtimeOptions) {
-  // Store polls in a ref-like pattern to avoid re-subscribing on every poll change
-  const pollIds = polls.map((p) => p.id).join(",");
+  // Use refs so the subscription callback always has fresh data
+  // without needing to re-subscribe
+  const pollsRef = useRef(polls);
+  pollsRef.current = polls;
+
+  const setEventRef = useRef(setEvent);
+  setEventRef.current = setEvent;
 
   useEffect(() => {
     if (!eventId) return;
 
     const channel = supabase
-      .channel(`event-${eventId}`)
+      .channel(`event-realtime-${eventId}`)
       .on(
         "postgres_changes" as any,
         { event: "*", schema: "public", table: "questions", filter: `event_id=eq.${eventId}` },
@@ -56,6 +61,10 @@ export function useEventRealtime({
               if (prev.some((p) => p.id === newPoll.id)) return prev;
               return [newPoll, ...prev];
             });
+            // Fetch initial results for the new poll
+            getPollResults(newPoll.id).then((results) => {
+              setPollResults((prev) => ({ ...prev, [newPoll.id]: results }));
+            }).catch(() => {});
           } else if (payload.eventType === "UPDATE") {
             const updated = { ...payload.new, options: payload.new.options as string[] } as Poll;
             setPolls((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
@@ -70,6 +79,9 @@ export function useEventRealtime({
         async (payload: any) => {
           const pollId = payload.new?.poll_id ?? payload.old?.poll_id;
           if (!pollId) return;
+          // Check against current polls via ref
+          const belongsToEvent = pollsRef.current.some((p) => p.id === pollId);
+          if (!belongsToEvent) return;
           try {
             const results = await getPollResults(pollId);
             setPollResults((prev) => ({ ...prev, [pollId]: results }));
@@ -77,23 +89,23 @@ export function useEventRealtime({
             // ignore
           }
         }
-      );
-
-    // Listen for event updates (pause/resume/end)
-    if (setEvent) {
-      channel.on(
+      )
+      .on(
         "postgres_changes" as any,
         { event: "UPDATE", schema: "public", table: "events", filter: `id=eq.${eventId}` },
         (payload: any) => {
-          setEvent((prev) => prev ? { ...prev, ...payload.new, status: payload.new.status } : prev);
+          if (setEventRef.current) {
+            setEventRef.current((prev) =>
+              prev ? { ...prev, ...payload.new, status: payload.new.status } : prev
+            );
+          }
         }
-      );
-    }
-
-    channel.subscribe();
+      )
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [eventId, setQuestions, setPolls, setPollResults, setEvent, pollIds]);
+    // Only re-subscribe when eventId changes — everything else uses refs or setState
+  }, [eventId, setQuestions, setPolls, setPollResults]);
 }
