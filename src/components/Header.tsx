@@ -26,16 +26,14 @@ const Header = () => {
             {isAdmin ? (
               <>
                 {location.pathname !== "/dashboard" && (
-                  <Button variant="secondary" size="sm" asChild>
+                  <Button variant="secondary" size="icon" className="h-7 w-7" asChild>
                     <Link to="/dashboard">
-                      <LayoutDashboard className="mr-1 h-3.5 w-3.5" />
-                      Dashboard
+                      <LayoutDashboard className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 )}
-                <Button variant="secondary" size="sm" onClick={logout}>
-                  <LogOut className="mr-1 h-3.5 w-3.5" />
-                  Logout
+                <Button variant="secondary" size="icon" className="h-7 w-7" onClick={logout}>
+                  <LogOut className="h-3.5 w-3.5" />
                 </Button>
               </>
             ) : (
