@@ -16,6 +16,7 @@ import {
   Copy,
   Pause,
   Play,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
