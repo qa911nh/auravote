@@ -111,12 +111,37 @@ const EventAdmin = () => {
       toast.error("Failed to update question");
     }
   };
-  const handleVote = async (id: string, delta: 1 | -1) => {
+  const handleVote = async (id: string, direction: "up" | "down") => {
+    const current = voteState[id] ?? null;
+    let delta: 1 | -1;
+
+    if (current === direction) {
+      // Toggle off: reverse the vote
+      delta = direction === "up" ? -1 : 1;
+      setVoteState((prev) => ({ ...prev, [id]: null }));
+    } else {
+      // New vote or switching direction
+      if (current === null) {
+        delta = direction === "up" ? 1 : -1;
+      } else {
+        // Switching: undo previous + apply new = 2 step, but we do two calls
+        // Simpler: undo previous first, then apply new
+        const undoDelta: 1 | -1 = current === "up" ? -1 : 1;
+        try {
+          const intermediate = await voteQuestion(id, undoDelta);
+          setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: intermediate } : q)));
+        } catch {
+          toast.error("Failed to vote");
+          return;
+        }
+        delta = direction === "up" ? 1 : -1;
+      }
+      setVoteState((prev) => ({ ...prev, [id]: direction }));
+    }
+
     try {
       const newVotes = await voteQuestion(id, delta);
-      setQuestions((prev) =>
-        prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q))
-      );
+      setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q)));
     } catch {
       toast.error("Failed to vote");
     }
