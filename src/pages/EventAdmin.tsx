@@ -48,6 +48,8 @@ import {
   votePoll as votePollDb,
   unvotePoll as unvotePollDb,
   getVotedPolls,
+  updatePollActive,
+  deletePoll,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
