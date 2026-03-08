@@ -99,9 +99,9 @@ const AudienceView = () => {
       });
       setQuestions((prev) => [q, ...prev]);
       setNewQuestion("");
-      toast.success(event.moderation_enabled ? "Question submitted for review" : "Question posted!");
+      toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
     } catch {
-      toast.error("Failed to submit question");
+      toast.error("Failed to submit comment");
     }
   };
 
@@ -222,14 +222,14 @@ const AudienceView = () => {
               <BarChart3 className="h-3.5 w-3.5" /> Polls
             </TabsTrigger>
             <TabsTrigger value="questions" className="flex-1 gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5" /> Questions
+              <MessageSquare className="h-3.5 w-3.5" /> Comments
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="questions" className="mt-4 space-y-4">
             {isPaused && (
               <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
-                This event is paused — voting and new questions are disabled.
+                This event is paused — voting and new comments are disabled.
               </div>
             )}
             {!isPaused && (
@@ -244,7 +244,7 @@ const AudienceView = () => {
                   />
                   <div className="flex gap-2">
                     <Input
-                      placeholder="Type your question…"
+                      placeholder="Type your comment…"
                       value={newQuestion}
                       onChange={(e) => setNewQuestion(e.target.value.slice(0, 150))}
                       maxLength={150}

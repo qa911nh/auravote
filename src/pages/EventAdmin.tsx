@@ -159,9 +159,9 @@ const EventAdmin = () => {
     try {
       await deleteQuestion(id);
       setQuestions((prev) => prev.filter((q) => q.id !== id));
-      toast.success("Question deleted");
+      toast.success("Comment deleted");
     } catch {
-      toast.error("Failed to delete question");
+      toast.error("Failed to delete comment");
     }
   };
 
@@ -172,7 +172,7 @@ const EventAdmin = () => {
         prev.map((q) => (q.id === id ? { ...q, ...updates } : q))
       );
     } catch {
-      toast.error("Failed to update question");
+      toast.error("Failed to update comment");
     }
   };
   const handleVote = async (id: string, direction: "up" | "down") => {
@@ -329,7 +329,7 @@ const EventAdmin = () => {
               <BarChart3 className="h-3.5 w-3.5" /> Polls ({polls.length})
             </TabsTrigger>
             <TabsTrigger value="questions" className="gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5" /> Q&A ({questions.length})
+              <MessageSquare className="h-3.5 w-3.5" /> Comments ({questions.length})
             </TabsTrigger>
           </TabsList>
 
@@ -337,11 +337,11 @@ const EventAdmin = () => {
             <div className="flex justify-end">
               <Button onClick={() => setQuestionDialogOpen(true)} size="sm">
                 <Plus className="mr-1 h-3.5 w-3.5" />
-                New Question
+                New Comment
               </Button>
             </div>
             {questions.length === 0 && (
-              <p className="text-center text-sm text-muted-foreground py-8">No questions yet</p>
+              <p className="text-center text-sm text-muted-foreground py-8">No comments yet</p>
             )}
             {(() => {
               const active = questions.filter((q) => !q.is_answered);

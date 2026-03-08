@@ -44,7 +44,7 @@ const CreateQuestionDialog = ({ open, onOpenChange, eventId, onCreated }: Create
       setAuthorName("");
       onOpenChange(false);
     } catch {
-      toast.error("Failed to create question");
+      toast.error("Failed to create comment");
     } finally {
       setSubmitting(false);
     }
@@ -54,18 +54,18 @@ const CreateQuestionDialog = ({ open, onOpenChange, eventId, onCreated }: Create
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Question</DialogTitle>
+           <DialogTitle>Add Comment</DialogTitle>
           <DialogDescription>
-            Add a question on behalf of an audience member.
+            Add a comment on behalf of an audience member.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="question-text">Question</Label>
+            <Label htmlFor="question-text">Comment</Label>
             <Textarea
               id="question-text"
-              placeholder="Type the question here…"
+              placeholder="Type the comment here…"
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, 150))}
               maxLength={150}
@@ -89,7 +89,7 @@ const CreateQuestionDialog = ({ open, onOpenChange, eventId, onCreated }: Create
             Cancel
           </Button>
           <Button onClick={handleCreate} disabled={!canSubmit || submitting}>
-            {submitting ? "Adding…" : "Add Question"}
+            {submitting ? "Adding…" : "Add Comment"}
           </Button>
         </DialogFooter>
       </DialogContent>
