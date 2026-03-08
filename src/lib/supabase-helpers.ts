@@ -192,10 +192,11 @@ export async function deleteQuestion(id: string): Promise<void> {
 // ─── IP Blocking ───
 
 export async function blockCommentAuthor(eventId: string, questionId: string): Promise<void> {
-  const { error } = await supabase.functions.invoke("ip-manager", {
+  const { data, error } = await supabase.functions.invoke("ip-manager", {
     body: { action: "block", event_id: eventId, question_id: questionId },
   });
   if (error) throw error;
+  if (data?.error) throw new Error(data.error);
 }
 
 export async function submitCommentViaEdge(params: {
@@ -207,7 +208,13 @@ export async function submitCommentViaEdge(params: {
   const { data, error } = await supabase.functions.invoke("submit-comment", {
     body: params,
   });
-  if (error) throw error;
+  // Edge function returns 403 for blocked users - supabase client treats non-2xx as error
+  if (error) {
+    // Try to parse the error context for "blocked" 
+    const errStr = typeof error === "object" && error?.context ? await error.context.text?.() : String(error);
+    if (errStr?.includes("blocked")) throw new Error("blocked");
+    throw error;
+  }
   if (data?.error === "blocked") throw new Error("blocked");
   if (data?.error) throw new Error(data.error);
   return data;
