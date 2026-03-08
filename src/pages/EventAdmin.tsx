@@ -33,7 +33,8 @@ import {
   Pause,
   Play,
   Plus,
-  Trash2 } from
+  Trash2,
+  Video } from
 "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
@@ -55,6 +56,7 @@ import {
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
+import FullscreenPresent from "@/components/FullscreenPresent";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
@@ -68,6 +70,7 @@ const EventAdmin = () => {
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
+  const [presenting, setPresenting] = useState<{ type: "poll"; poll: Poll; results: Record<number, number> } | { type: "comment"; question: Question } | null>(null);
 
   const voterId = getVoterId();
 
