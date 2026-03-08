@@ -58,6 +58,8 @@ const EventAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
   // Track vote state per question: "up" | "down" | null
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   useEffect(() => {
