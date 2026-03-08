@@ -203,27 +203,46 @@ const AudienceView = () => {
               .map((q) => (
                 <Card
                   key={q.id}
-                  className={q.is_highlighted ? "border-primary/50 bg-accent" : ""}
+                  className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}
                 >
-                  <CardContent className="flex items-start gap-3 p-4">
-                    <button
-                      onClick={() => !isPaused && handleToggleVote(q.id)}
-                      disabled={isPaused}
-                      className={`flex flex-col items-center gap-0.5 rounded-md px-2 py-1 transition-colors ${
-                        isPaused
-                          ? "opacity-50 cursor-not-allowed bg-secondary text-secondary-foreground"
-                          : votedQuestions.has(q.id)
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-secondary-foreground hover:bg-accent"
-                      }`}
-                    >
-                      <ThumbsUp className="h-4 w-4" />
-                      <span className="text-xs font-semibold">{q.votes}</span>
-                    </button>
-                    <div className="min-w-0 flex-1">
+                  <CardContent className="flex items-start gap-4 p-4">
+                    <div className="flex flex-col items-center gap-1 pt-0.5">
+                      <button
+                        onClick={() => handleVote(q.id, "up")}
+                        disabled={isPaused}
+                        className={`transition-colors ${
+                          isPaused
+                            ? "opacity-50 cursor-not-allowed text-muted-foreground"
+                            : voteState[q.id] === "up"
+                            ? "text-green-500"
+                            : "text-muted-foreground hover:text-primary"
+                        }`}
+                      >
+                        <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
+                      </button>
+                      <span className="text-sm font-semibold">{q.votes}</span>
+                      <button
+                        onClick={() => handleVote(q.id, "down")}
+                        disabled={isPaused}
+                        className={`transition-colors ${
+                          isPaused
+                            ? "opacity-50 cursor-not-allowed text-muted-foreground"
+                            : voteState[q.id] === "down"
+                            ? "text-destructive"
+                            : "text-muted-foreground hover:text-destructive"
+                        }`}
+                      >
+                        <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
+                      </button>
+                    </div>
+                    <div className="flex-1 min-w-0">
                       <p className="text-sm">{q.text}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {q.author_name ?? "Anonymous"}
+                        {q.author_name ?? "Anonymous"} ·{" "}
+                        {new Date(q.created_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                         {q.is_answered && (
                           <Badge variant="secondary" className="ml-2 text-[10px]">
                             Answered
