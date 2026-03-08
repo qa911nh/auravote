@@ -54,7 +54,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {liveEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <EventCard key={event.id} event={event} onDelete={handleDelete} />
               ))}
             </div>
           </section>
@@ -67,7 +67,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {endedEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <EventCard key={event.id} event={event} onDelete={handleDelete} />
               ))}
             </div>
           </section>
