@@ -55,6 +55,8 @@ const EventAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
+  // Track vote state per question: "up" | "down" | null
+  const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   useEffect(() => {
     if (!eventId) return;
     Promise.all([
@@ -109,12 +111,37 @@ const EventAdmin = () => {
       toast.error("Failed to update question");
     }
   };
-  const handleVote = async (id: string, delta: 1 | -1) => {
+  const handleVote = async (id: string, direction: "up" | "down") => {
+    const current = voteState[id] ?? null;
+    let delta: 1 | -1;
+
+    if (current === direction) {
+      // Toggle off: reverse the vote
+      delta = direction === "up" ? -1 : 1;
+      setVoteState((prev) => ({ ...prev, [id]: null }));
+    } else {
+      // New vote or switching direction
+      if (current === null) {
+        delta = direction === "up" ? 1 : -1;
+      } else {
+        // Switching: undo previous + apply new = 2 step, but we do two calls
+        // Simpler: undo previous first, then apply new
+        const undoDelta: 1 | -1 = current === "up" ? -1 : 1;
+        try {
+          const intermediate = await voteQuestion(id, undoDelta);
+          setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: intermediate } : q)));
+        } catch {
+          toast.error("Failed to vote");
+          return;
+        }
+        delta = direction === "up" ? 1 : -1;
+      }
+      setVoteState((prev) => ({ ...prev, [id]: direction }));
+    }
+
     try {
       const newVotes = await voteQuestion(id, delta);
-      setQuestions((prev) =>
-        prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q))
-      );
+      setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q)));
     } catch {
       toast.error("Failed to vote");
     }
@@ -214,13 +241,27 @@ const EventAdmin = () => {
                   className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}
                 >
                   <CardContent className="flex items-start gap-4 p-4">
-                    <div className="flex flex-col items-center gap-1 pt-0.5">
-                      <button onClick={() => handleVote(q.id, 1)} className="text-muted-foreground hover:text-primary transition-colors">
-                        <ThumbsUp className="h-4 w-4" />
+                     <div className="flex flex-col items-center gap-1 pt-0.5">
+                      <button
+                        onClick={() => handleVote(q.id, "up")}
+                        className={`transition-colors ${
+                          voteState[q.id] === "up"
+                            ? "text-green-500"
+                            : "text-muted-foreground hover:text-primary"
+                        }`}
+                      >
+                        <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
                       </button>
                       <span className="text-sm font-semibold">{q.votes}</span>
-                      <button onClick={() => handleVote(q.id, -1)} className="text-muted-foreground hover:text-destructive transition-colors">
-                        <ThumbsDown className="h-4 w-4" />
+                      <button
+                        onClick={() => handleVote(q.id, "down")}
+                        className={`transition-colors ${
+                          voteState[q.id] === "down"
+                            ? "text-destructive"
+                            : "text-muted-foreground hover:text-destructive"
+                        }`}
+                      >
+                        <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
                       </button>
                     </div>
                      <div className="flex-1 min-w-0">
