@@ -91,7 +91,7 @@ const AudienceView = () => {
   const handleSubmitQuestion = async () => {
     if (!newQuestion.trim() || !event) return;
     try {
-      const q = await createQuestion({
+      const q = await submitCommentViaEdge({
         event_id: event.id,
         text: newQuestion.trim(),
         author_name: name.trim() || null,
@@ -100,8 +100,12 @@ const AudienceView = () => {
       setQuestions((prev) => [q, ...prev]);
       setNewQuestion("");
       toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
-    } catch {
-      toast.error("Failed to submit comment");
+    } catch (err: any) {
+      if (err?.message === "blocked") {
+        toast.error("You have been blocked from commenting on this event.");
+      } else {
+        toast.error("Failed to submit comment");
+      }
     }
   };
 
