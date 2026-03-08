@@ -48,6 +48,8 @@ import {
   votePoll as votePollDb,
   unvotePoll as unvotePollDb,
   getVotedPolls,
+  updatePollActive,
+  deletePoll,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
@@ -442,6 +444,85 @@ const EventAdmin = () => {
                         <Badge variant={poll.is_active ? "default" : "secondary"}>
                           {poll.is_active ? "Active" : "Closed"}
                         </Badge>
+                        {isAdmin && (
+                          <>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={async () => {
+                                    try {
+                                      await updatePollActive(poll.id, !poll.is_active);
+                                      setPolls((prev) =>
+                                        prev.map((p) =>
+                                          p.id === poll.id ? { ...p, is_active: !p.is_active } : p
+                                        )
+                                      );
+                                      toast.success(poll.is_active ? "Poll paused" : "Poll resumed");
+                                    } catch {
+                                      toast.error("Failed to update poll");
+                                    }
+                                  }}
+                                >
+                                  {poll.is_active ? (
+                                    <Pause className="h-4 w-4" />
+                                  ) : (
+                                    <Play className="h-4 w-4" />
+                                  )}
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>{poll.is_active ? "Pause poll" : "Resume poll"}</TooltipContent>
+                            </Tooltip>
+                            <AlertDialog>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <AlertDialogTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent>Delete poll</TooltipContent>
+                              </Tooltip>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete poll?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This will permanently remove this poll and all its votes.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                    onClick={async () => {
+                                      try {
+                                        await deletePoll(poll.id);
+                                        setPolls((prev) => prev.filter((p) => p.id !== poll.id));
+                                        setPollResults((prev) => {
+                                          const next = { ...prev };
+                                          delete next[poll.id];
+                                          return next;
+                                        });
+                                        toast.success("Poll deleted");
+                                      } catch {
+                                        toast.error("Failed to delete poll");
+                                      }
+                                    }}
+                                  >
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="space-y-2">

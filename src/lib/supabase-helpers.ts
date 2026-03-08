@@ -253,6 +253,13 @@ export async function updatePollActive(id: string, is_active: boolean): Promise<
   if (error) throw error;
 }
 
+export async function deletePoll(id: string): Promise<void> {
+  const { error: respErr } = await db.from("poll_responses").delete().eq("poll_id", id);
+  if (respErr) throw respErr;
+  const { error } = await db.from("polls").delete().eq("id", id);
+  if (error) throw error;
+}
+
 // ─── Poll Responses ───
 
 export async function votePoll(pollId: string, optionIndex: number, voterId: string): Promise<void> {
