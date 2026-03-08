@@ -48,8 +48,12 @@ import {
   deleteQuestion,
   voteQuestion,
   getPollResults,
+  votePoll as votePollDb,
+  unvotePoll as unvotePollDb,
+  getVotedPolls,
 } from "@/lib/supabase-helpers";
 import { Input } from "@/components/ui/input";
+import { getVoterId } from "@/lib/mock-data";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
