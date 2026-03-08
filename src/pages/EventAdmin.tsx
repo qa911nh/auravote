@@ -513,6 +513,18 @@ const EventAdmin = () => {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8"
+                                  onClick={() => setPresenting({ type: "poll", poll, results })}>
+                                  <Video className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Present</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
                                   onClick={async () => {
                                     try {
                                       await updatePollActive(poll.id, !poll.is_active);
@@ -602,7 +614,7 @@ const EventAdmin = () => {
                                 : "hover:bg-secondary disabled:opacity-60"
                             }`}
                           >
-                            {(hasVoted || totalVotes > 0) && (
+                            {showResults && (
                               <div
                                 className="absolute inset-0 bg-primary/10 transition-all duration-300"
                                 style={{ width: `${pct}%` }}
@@ -615,7 +627,7 @@ const EventAdmin = () => {
                               </span>
                             </span>
                             <span className="relative flex-1">{option}</span>
-                            {(hasVoted || totalVotes > 0) && (
+                            {showResults && (
                               <span className="relative text-xs font-semibold text-muted-foreground ml-2">
                                 {count} ({pct}%)
                               </span>
