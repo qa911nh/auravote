@@ -109,8 +109,18 @@ const EventAdmin = () => {
       toast.error("Failed to update question");
     }
   };
+  const handleVote = async (id: string, delta: 1 | -1) => {
+    try {
+      const newVotes = await voteQuestion(id, delta);
+      setQuestions((prev) =>
+        prev.map((q) => (q.id === id ? { ...q, votes: newVotes } : q))
+      );
+    } catch {
+      toast.error("Failed to vote");
+    }
+  };
 
-  if (loading) {
+
     return (
       <div className="min-h-screen bg-background">
         <Header />
