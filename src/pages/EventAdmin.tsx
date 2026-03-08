@@ -320,6 +320,18 @@ const EventAdmin = () => {
                               variant="ghost"
                               size="icon"
                               className="h-7 w-7"
+                              onClick={() => setPresenting({ type: "comment", question: q })}>
+                              <Video className="h-3.5 w-3.5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Present</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
                               onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}>
                               <Star className={`h-3.5 w-3.5 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
                             </Button>
