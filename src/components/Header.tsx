@@ -40,9 +40,6 @@ const Header = () => {
               </>
             ) : (
               <>
-                <Button variant="secondary" size="sm" asChild>
-                  <Link to="/join">Join Event</Link>
-                </Button>
                 <Button variant="secondary" size="sm" onClick={() => setLoginOpen(true)}>
                   <LogIn className="mr-1 h-3.5 w-3.5" />
                   Admin
