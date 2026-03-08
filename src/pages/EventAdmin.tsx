@@ -82,18 +82,50 @@ const EventAdmin = () => {
         setEvent(ev);
         setQuestions(qs);
         setPolls(ps);
-        // Fetch poll results
-        const resultsMap: Record<string, Record<number, number>> = {};
-        await Promise.all(
-          ps.map(async (p: Poll) => {
-            resultsMap[p.id] = await getPollResults(p.id);
-          })
-        );
+        const [resultsMap, vp] = await Promise.all([
+          (async () => {
+            const map: Record<string, Record<number, number>> = {};
+            await Promise.all(ps.map(async (p: Poll) => { map[p.id] = await getPollResults(p.id); }));
+            return map;
+          })(),
+          ev ? getVotedPolls(ev.id, voterId) : {},
+        ]);
         setPollResults(resultsMap);
+        setVotedPollsState(vp);
       })
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
-  }, [eventId]);
+  }, [eventId, voterId]);
+
+  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+    const alreadyVoted = votedPolls[pollId];
+    try {
+      if (alreadyVoted === optionIndex) {
+        await unvotePollDb(pollId, voterId);
+        setVotedPollsState((prev) => { const next = { ...prev }; delete next[pollId]; return next; });
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: { ...prev[pollId], [optionIndex]: Math.max(0, (prev[pollId]?.[optionIndex] ?? 1) - 1) },
+        }));
+      } else {
+        if (alreadyVoted !== undefined) {
+          await unvotePollDb(pollId, voterId);
+          setPollResults((prev) => ({
+            ...prev,
+            [pollId]: { ...prev[pollId], [alreadyVoted]: Math.max(0, (prev[pollId]?.[alreadyVoted] ?? 1) - 1) },
+          }));
+        }
+        await votePollDb(pollId, optionIndex, voterId);
+        setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: { ...prev[pollId], [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1 },
+        }));
+      }
+    } catch {
+      toast.error("Failed to vote on poll");
+    }
+  };
 
   const copyCode = () => {
     if (!event) return;
