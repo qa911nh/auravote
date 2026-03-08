@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
 import CreatePollDialog from "@/components/CreatePollDialog";
 import CreateQuestionDialog from "@/components/CreateQuestionDialog";
@@ -214,30 +215,47 @@ const EventAdmin = () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}
-                      >
-                        <Star className={`h-4 w-4 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleUpdateQuestion(q.id, { is_answered: !q.is_answered })}
-                      >
-                        <Check className={`h-4 w-4 ${q.is_answered ? "text-status-live" : ""}`} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleUpdateQuestion(q.id, { is_hidden: !q.is_hidden })}
-                      >
-                        <EyeOff className="h-4 w-4" />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}
+                          >
+                            <Star className={`h-4 w-4 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Highlight</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleUpdateQuestion(q.id, { is_answered: !q.is_answered })}
+                          >
+                            <Check className={`h-4 w-4 ${q.is_answered ? "text-status-live" : ""}`} />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Mark as answered</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleUpdateQuestion(q.id, { is_hidden: !q.is_hidden })}
+                          >
+                            <EyeOff className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Hide</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
@@ -266,6 +284,9 @@ const EventAdmin = () => {
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
+                        </TooltipTrigger>
+                        <TooltipContent>Delete</TooltipContent>
+                      </Tooltip>
                     </div>
                   </CardContent>
                 </Card>
