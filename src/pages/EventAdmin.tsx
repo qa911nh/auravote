@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useParams } from "react-router-dom";
 import CreatePollDialog from "@/components/CreatePollDialog";
 import CreateQuestionDialog from "@/components/CreateQuestionDialog";
