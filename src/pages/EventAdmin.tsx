@@ -457,31 +457,57 @@ const EventAdmin = () => {
             {polls.length === 0 && (
               <p className="text-center text-sm text-muted-foreground py-8">No polls yet</p>
             )}
-            {polls.map((poll) => (
-              <Card key={poll.id}>
-                <CardContent className="p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="font-medium">{poll.question}</p>
-                    <Badge variant={poll.is_active ? "default" : "secondary"}>
-                      {poll.is_active ? "Active" : "Closed"}
-                    </Badge>
-                  </div>
-                  <div className="space-y-2">
-                    {poll.options.map((option, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-2 rounded-md border p-2 text-sm"
-                      >
-                        <span className="flex h-6 w-6 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
-                          {String.fromCharCode(65 + i)}
-                        </span>
-                        {option}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            {polls.map((poll) => {
+              const results = pollResults[poll.id] ?? {};
+              const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
+
+              return (
+                <Card key={poll.id}>
+                  <CardContent className="p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="font-medium">{poll.question}</p>
+                      <Badge variant={poll.is_active ? "default" : "secondary"}>
+                        {poll.is_active ? "Active" : "Closed"}
+                      </Badge>
+                    </div>
+                    <div className="space-y-2">
+                      {poll.options.map((option, i) => {
+                        const count = results[i] ?? 0;
+                        const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+
+                        return (
+                          <div
+                            key={i}
+                            className="relative flex items-center gap-2 rounded-md border p-2 text-sm overflow-hidden"
+                          >
+                            {totalVotes > 0 && (
+                              <div
+                                className="absolute inset-0 bg-primary/10 transition-all duration-300"
+                                style={{ width: `${pct}%` }}
+                              />
+                            )}
+                            <span className="relative flex h-6 w-6 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
+                              {String.fromCharCode(65 + i)}
+                            </span>
+                            <span className="relative flex-1">{option}</span>
+                            {totalVotes > 0 && (
+                              <span className="relative text-xs font-semibold text-muted-foreground">
+                                {pct}% ({count})
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {totalVotes > 0 && (
+                      <p className="mt-2 text-xs text-muted-foreground text-right">
+                        {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </TabsContent>
         </Tabs>
         <CreatePollDialog
