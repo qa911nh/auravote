@@ -48,8 +48,12 @@ import {
   deleteQuestion,
   voteQuestion,
   getPollResults,
+  votePoll as votePollDb,
+  unvotePoll as unvotePollDb,
+  getVotedPolls,
 } from "@/lib/supabase-helpers";
 import { Input } from "@/components/ui/input";
+import { getVoterId } from "@/lib/mock-data";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
@@ -58,12 +62,14 @@ const EventAdmin = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
+  const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
   // Track vote state per question: "up" | "down" | null
+  const voterId = getVoterId();
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   useEffect(() => {
     if (!eventId) return;
@@ -76,18 +82,50 @@ const EventAdmin = () => {
         setEvent(ev);
         setQuestions(qs);
         setPolls(ps);
-        // Fetch poll results
-        const resultsMap: Record<string, Record<number, number>> = {};
-        await Promise.all(
-          ps.map(async (p: Poll) => {
-            resultsMap[p.id] = await getPollResults(p.id);
-          })
-        );
+        const [resultsMap, vp] = await Promise.all([
+          (async () => {
+            const map: Record<string, Record<number, number>> = {};
+            await Promise.all(ps.map(async (p: Poll) => { map[p.id] = await getPollResults(p.id); }));
+            return map;
+          })(),
+          ev ? getVotedPolls(ev.id, voterId) : {},
+        ]);
         setPollResults(resultsMap);
+        setVotedPollsState(vp);
       })
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
-  }, [eventId]);
+  }, [eventId, voterId]);
+
+  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+    const alreadyVoted = votedPolls[pollId];
+    try {
+      if (alreadyVoted === optionIndex) {
+        await unvotePollDb(pollId, voterId);
+        setVotedPollsState((prev) => { const next = { ...prev }; delete next[pollId]; return next; });
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: { ...prev[pollId], [optionIndex]: Math.max(0, (prev[pollId]?.[optionIndex] ?? 1) - 1) },
+        }));
+      } else {
+        if (alreadyVoted !== undefined) {
+          await unvotePollDb(pollId, voterId);
+          setPollResults((prev) => ({
+            ...prev,
+            [pollId]: { ...prev[pollId], [alreadyVoted]: Math.max(0, (prev[pollId]?.[alreadyVoted] ?? 1) - 1) },
+          }));
+        }
+        await votePollDb(pollId, optionIndex, voterId);
+        setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
+        setPollResults((prev) => ({
+          ...prev,
+          [pollId]: { ...prev[pollId], [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1 },
+        }));
+      }
+    } catch {
+      toast.error("Failed to vote on poll");
+    }
+  };
 
   const copyCode = () => {
     if (!event) return;
@@ -460,6 +498,7 @@ const EventAdmin = () => {
             {polls.map((poll) => {
               const results = pollResults[poll.id] ?? {};
               const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
+              const hasVoted = votedPolls[poll.id] !== undefined;
 
               return (
                 <Card key={poll.id}>
@@ -472,34 +511,46 @@ const EventAdmin = () => {
                     </div>
                     <div className="space-y-2">
                       {poll.options.map((option, i) => {
+                        const voted = votedPolls[poll.id] === i;
                         const count = results[i] ?? 0;
                         const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
 
                         return (
-                          <div
+                          <button
                             key={i}
-                            className="relative flex items-center gap-2 rounded-md border p-2 text-sm overflow-hidden"
+                            disabled={!poll.is_active}
+                            onClick={() => handleVotePoll(poll.id, i)}
+                            className={`relative flex w-full items-center gap-2 rounded-md border p-2 text-sm overflow-hidden text-left transition-colors ${
+                              voted
+                                ? "border-primary bg-accent text-accent-foreground font-medium"
+                                : "hover:bg-secondary disabled:opacity-60"
+                            }`}
                           >
-                            {totalVotes > 0 && (
+                            {hasVoted && (
                               <div
                                 className="absolute inset-0 bg-primary/10 transition-all duration-300"
                                 style={{ width: `${pct}%` }}
                               />
                             )}
-                            <span className="relative flex h-6 w-6 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
-                              {String.fromCharCode(65 + i)}
+                            <span className="relative flex items-center gap-2">
+                              {voted && (
+                                <Check className="h-4 w-4 text-primary shrink-0" />
+                              )}
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
+                                {String.fromCharCode(65 + i)}
+                              </span>
                             </span>
                             <span className="relative flex-1">{option}</span>
-                            {totalVotes > 0 && (
+                            {hasVoted && (
                               <span className="relative text-xs font-semibold text-muted-foreground">
                                 {pct}% ({count})
                               </span>
                             )}
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
-                    {totalVotes > 0 && (
+                    {hasVoted && totalVotes > 0 && (
                       <p className="mt-2 text-xs text-muted-foreground text-right">
                         {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
                       </p>
