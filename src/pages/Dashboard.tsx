@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { useAdmin } from "@/contexts/AdminContext";
-import { fetchEvents, deleteEvent as deleteEventDb } from "@/lib/supabase-helpers";
+import { fetchEvents, deleteEvent as deleteEventDb, setFeaturedEvent } from "@/lib/supabase-helpers";
 import { toast } from "sonner";
 
 const Dashboard = () => {
@@ -37,6 +37,18 @@ const Dashboard = () => {
       setEvents((prev) => prev.filter((e) => e.id !== eventId));
     } catch {
       toast.error("Failed to delete event");
+    }
+  };
+
+  const handleFeature = async (eventId: string) => {
+    try {
+      await setFeaturedEvent(eventId);
+      setEvents((prev) =>
+        prev.map((e) => ({ ...e, is_featured: e.id === eventId }))
+      );
+      toast.success("Event set as featured");
+    } catch {
+      toast.error("Failed to set featured event");
     }
   };
 
@@ -72,7 +84,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {liveEvents.map((event) => (
-                <EventCard key={event.id} event={event} onDelete={handleDelete} />
+                <EventCard key={event.id} event={event} onDelete={handleDelete} onFeature={handleFeature} />
               ))}
             </div>
           </section>
@@ -85,7 +97,7 @@ const Dashboard = () => {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {endedEvents.map((event) => (
-                <EventCard key={event.id} event={event} onDelete={handleDelete} />
+                <EventCard key={event.id} event={event} onDelete={handleDelete} onFeature={handleFeature} />
               ))}
             </div>
           </section>

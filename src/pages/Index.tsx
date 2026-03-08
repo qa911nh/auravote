@@ -6,15 +6,27 @@ import { Label } from "@/components/ui/label";
 import { Zap } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { fetchEventByCode } from "@/lib/supabase-helpers";
+import { fetchEventByCode, fetchFeaturedEvent } from "@/lib/supabase-helpers";
 import { toast } from "sonner";
+import { useAdmin } from "@/contexts/AdminContext";
 
 const Index = () => {
+  const { isAdmin } = useAdmin();
   const [code, setCode] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
   const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAdmin) {
+      fetchFeaturedEvent().then((event) => {
+        if (event) {
+          navigate(`/audience/${event.code}`, { replace: true });
+        }
+      });
+    }
+  }, [isAdmin, navigate]);
 
   const handleJoin = async () => {
     if (!code.trim()) return;
