@@ -45,8 +45,12 @@ import {
   deleteQuestion,
   voteQuestion,
   getPollResults,
+  votePoll as votePollDb,
+  unvotePoll as unvotePollDb,
+  getVotedPolls,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
+import { getVoterId } from "@/lib/mock-data";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
