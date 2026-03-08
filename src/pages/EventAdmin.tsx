@@ -308,140 +308,138 @@ const EventAdmin = () => {
               key={q.id}
               className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-60" : ""}`}>
               
-                  <CardContent className="flex items-start gap-4 p-4">
-                     <div className="flex flex-col items-center gap-1 pt-0.5">
-                      <button
-                    onClick={() => handleVote(q.id, "up")}
-                    className={`transition-colors ${
-                    voteState[q.id] === "up" ?
-                    "text-green-500" :
-                    "text-muted-foreground hover:text-primary"}`
-                    }>
-                    
-                        <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
-                      </button>
-                      <span className="text-sm font-semibold">{q.votes}</span>
-                      <button
-                    onClick={() => handleVote(q.id, "down")}
-                    className={`transition-colors ${
-                    voteState[q.id] === "down" ?
-                    "text-destructive" :
-                    "text-muted-foreground hover:text-destructive"}`
-                    }>
-                    
-                        <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
-                      </button>
+                  <CardContent className="p-4">
+                    {isAdmin && (
+                      <div className="flex items-center gap-1 mb-2">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}>
+                              <Star className={`h-3.5 w-3.5 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Highlight</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => handleUpdateQuestion(q.id, { is_answered: !q.is_answered })}>
+                              <Check className={`h-3.5 w-3.5 ${q.is_answered ? "text-status-live" : ""}`} />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Mark as answered</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-muted-foreground hover:text-destructive">
+                                  <Ban className="h-3.5 w-3.5" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Block this user?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This will delete the comment and block the user from posting any more comments in this event.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                    onClick={async () => {
+                                      try {
+                                        await blockCommentAuthor(event.id, q.id);
+                                        setQuestions((prev) => prev.filter((question) => question.id !== q.id));
+                                        toast.success("User blocked and comment deleted");
+                                      } catch {
+                                        toast.error("Failed to block user");
+                                      }
+                                    }}>
+                                    Block User
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </TooltipTrigger>
+                          <TooltipContent>Block user</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-muted-foreground hover:text-destructive">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete question?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This will permanently remove this question and its votes.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                    onClick={() => handleDeleteQuestion(q.id)}>
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </TooltipTrigger>
+                          <TooltipContent>Delete</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    )}
+                    <div className="flex items-start gap-4">
+                      <div className="flex flex-col items-center gap-1 pt-0.5">
+                        <button
+                          onClick={() => handleVote(q.id, "up")}
+                          className={`transition-colors ${
+                            voteState[q.id] === "up"
+                              ? "text-green-500"
+                              : "text-muted-foreground hover:text-primary"
+                          }`}>
+                          <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
+                        </button>
+                        <span className="text-sm font-semibold">{q.votes}</span>
+                        <button
+                          onClick={() => handleVote(q.id, "down")}
+                          className={`transition-colors ${
+                            voteState[q.id] === "down"
+                              ? "text-destructive"
+                              : "text-muted-foreground hover:text-destructive"
+                          }`}>
+                          <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
+                        </button>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm">{q.text}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {q.author_name ?? "Anonymous"} ·{" "}
+                          {new Date(q.created_at).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                      </div>
                     </div>
-                     <div className="flex-1 min-w-0">
-                       <p className="text-sm">{q.text}</p>
-                       <p className="mt-1 text-xs text-muted-foreground">
-                         {q.author_name ?? "Anonymous"} ·{" "}
-                         {new Date(q.created_at).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit"
-                    })}
-                       </p>
-                     </div>
-                    {isAdmin &&
-                <div className="flex items-center gap-1">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleUpdateQuestion(q.id, { is_highlighted: !q.is_highlighted })}>
-                        
-                            <Star className={`h-4 w-4 ${q.is_highlighted ? "fill-primary text-primary" : ""}`} />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Highlight</TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleUpdateQuestion(q.id, { is_answered: !q.is_answered })}>
-                        
-                            <Check className={`h-4 w-4 ${q.is_answered ? "text-status-live" : ""}`} />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Mark as answered</TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                            <Ban className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Block this user?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will delete the comment and block the user from posting any more comments in this event.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={async () => {
-                                try {
-                                  await blockCommentAuthor(event.id, q.id);
-                                  setQuestions((prev) => prev.filter((question) => question.id !== q.id));
-                                  toast.success("User blocked and comment deleted");
-                                } catch {
-                                  toast.error("Failed to block user");
-                                }
-                              }}>
-                              Block User
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                        </TooltipTrigger>
-                        <TooltipContent>Block user</TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Delete question?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  This will permanently remove this question and its votes.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                  onClick={() => handleDeleteQuestion(q.id)}>
-                                  Delete
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </TooltipTrigger>
-                        <TooltipContent>Delete</TooltipContent>
-                      </Tooltip>
-                    </div>
-                }
                   </CardContent>
                 </Card>
               );
