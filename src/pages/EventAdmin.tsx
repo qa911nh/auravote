@@ -214,6 +214,12 @@ const EventAdmin = () => {
           </TabsContent>
 
           <TabsContent value="polls" className="space-y-4 mt-4">
+            <div className="flex justify-end">
+              <Button onClick={() => setPollDialogOpen(true)} size="sm">
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                New Poll
+              </Button>
+            </div>
             {polls.length === 0 && (
               <p className="text-center text-sm text-muted-foreground py-8">No polls yet</p>
             )}
