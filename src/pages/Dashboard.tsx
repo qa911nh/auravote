@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { useAdmin } from "@/contexts/AdminContext";
-import { fetchEvents, deleteEvent as deleteEventDb, setFeaturedEvent } from "@/lib/supabase-helpers";
+import { fetchEvents, deleteEvent as deleteEventDb, toggleFeaturedEvent } from "@/lib/supabase-helpers";
 import { toast } from "sonner";
 
 const Dashboard = () => {
@@ -42,13 +42,15 @@ const Dashboard = () => {
 
   const handleFeature = async (eventId: string) => {
     try {
-      await setFeaturedEvent(eventId);
+      const event = events.find((e) => e.id === eventId);
+      const newFeatured = !event?.is_featured;
+      await toggleFeaturedEvent(eventId, newFeatured);
       setEvents((prev) =>
-      prev.map((e) => ({ ...e, is_featured: e.id === eventId }))
+        prev.map((e) => e.id === eventId ? { ...e, is_featured: newFeatured } : e)
       );
-      toast.success("Event set as featured");
+      toast.success(newFeatured ? "Event featured" : "Event unfeatured");
     } catch {
-      toast.error("Failed to set featured event");
+      toast.error("Failed to update featured status");
     }
   };
 

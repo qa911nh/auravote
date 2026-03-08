@@ -100,19 +100,19 @@ function mapEvent(row: any): Event {
   };
 }
 
-export async function setFeaturedEvent(id: string): Promise<void> {
-  const { error } = await db.from("events").update({ is_featured: true }).eq("id", id);
+export async function toggleFeaturedEvent(id: string, featured: boolean): Promise<void> {
+  const { error } = await db.from("events").update({ is_featured: featured }).eq("id", id);
   if (error) throw error;
 }
 
-export async function fetchFeaturedEvent(): Promise<Event | null> {
+export async function fetchFeaturedEvents(): Promise<Event[]> {
   const { data, error } = await db
     .from("events")
     .select("*")
     .eq("is_featured", true)
-    .maybeSingle();
+    .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ? mapEvent(data) : null;
+  return (data ?? []).map(mapEvent);
 }
 
 // ─── Questions ───
