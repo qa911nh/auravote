@@ -63,6 +63,9 @@ const EventAdmin = () => {
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
+  const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
+
+  const voterId = getVoterId();
 
   useEffect(() => {
     if (!eventId) return;
@@ -75,18 +78,20 @@ const EventAdmin = () => {
         setEvent(ev);
         setQuestions(qs);
         setPolls(ps);
-        // Fetch poll results
-        const resultsMap: Record<string, Record<number, number>> = {};
-        await Promise.all(
-          ps.map(async (p) => {
-            resultsMap[p.id] = await getPollResults(p.id);
-          })
-        );
+        const [resultsMap, vp] = await Promise.all([
+          (async () => {
+            const m: Record<string, Record<number, number>> = {};
+            await Promise.all(ps.map(async (p) => { m[p.id] = await getPollResults(p.id); }));
+            return m;
+          })(),
+          ev ? getVotedPolls(ev.id, voterId) : {},
+        ]);
         setPollResults(resultsMap);
+        setVotedPollsState(vp);
       })
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
-  }, [eventId]);
+  }, [eventId, voterId]);
 
   useEventRealtime({
     eventId: event?.id,
