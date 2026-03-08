@@ -245,7 +245,45 @@ const EventAdmin = () => {
       <main className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6">
           <div className="mb-2">
-            <h1 className="text-2xl font-bold">{event.title}</h1>
+            {editingTitle ? (
+              <form
+                className="flex items-center gap-2"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!titleDraft.trim() || !event) return;
+                  try {
+                    await updateEventTitle(event.id, titleDraft.trim());
+                    setEvent({ ...event, title: titleDraft.trim() });
+                    toast.success("Title updated");
+                  } catch {
+                    toast.error("Failed to update title");
+                  }
+                  setEditingTitle(false);
+                }}
+              >
+                <input
+                  autoFocus
+                  className="text-2xl font-bold bg-transparent border-b border-primary outline-none w-full"
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Escape") setEditingTitle(false); }}
+                />
+                <Button type="submit" size="sm">Save</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setEditingTitle(false)}>Cancel</Button>
+              </form>
+            ) : (
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold">{event.title}</h1>
+                {isAdmin && (
+                  <button
+                    onClick={() => { setTitleDraft(event.title); setEditingTitle(true); }}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
             <p className="text-sm text-muted-foreground">
               {new Date(event.created_at).toLocaleDateString()}
             </p>
