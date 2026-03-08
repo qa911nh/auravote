@@ -49,13 +49,13 @@ const AudienceView = () => {
           <h1 className="text-xl font-bold">Q1 All-Hands Meeting</h1>
         </div>
 
-        <Tabs defaultValue="questions">
+        <Tabs defaultValue="polls">
           <TabsList className="w-full">
-            <TabsTrigger value="questions" className="flex-1 gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5" /> Questions
-            </TabsTrigger>
             <TabsTrigger value="polls" className="flex-1 gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Polls
+            </TabsTrigger>
+            <TabsTrigger value="questions" className="flex-1 gap-1.5">
+              <MessageSquare className="h-3.5 w-3.5" /> Questions
             </TabsTrigger>
           </TabsList>
 
