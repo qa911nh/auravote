@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Zap, LogIn, LogOut, LayoutDashboard } from "lucide-react";
+import { Zap, LogOut, LayoutDashboard } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
 import AdminLoginDialog from "@/components/AdminLoginDialog";
 
@@ -9,6 +9,21 @@ const Header = () => {
   const location = useLocation();
   const { isAdmin, logout } = useAdmin();
   const [loginOpen, setLoginOpen] = useState(false);
+  const clickCountRef = useRef(0);
+  const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleHiddenClick = () => {
+    clickCountRef.current += 1;
+    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
+    if (clickCountRef.current >= 3) {
+      clickCountRef.current = 0;
+      setLoginOpen(true);
+    } else {
+      clickTimerRef.current = setTimeout(() => {
+        clickCountRef.current = 0;
+      }, 800);
+    }
+  };
 
   return (
     <>
@@ -37,12 +52,12 @@ const Header = () => {
                 </Button>
               </>
             ) : (
-              <>
-                <Button variant="secondary" size="sm" onClick={() => setLoginOpen(true)}>
-                  <LogIn className="mr-1 h-3.5 w-3.5" />
-                  Admin
-                </Button>
-              </>
+              <button
+                onClick={handleHiddenClick}
+                className="h-7 w-7 rounded-md border-none bg-transparent cursor-default focus:outline-none"
+                aria-label="Admin"
+                type="button"
+              />
             )}
           </nav>
         </div>
