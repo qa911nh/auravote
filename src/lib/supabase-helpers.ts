@@ -1,6 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Event, Question, Poll, PollResponse } from "./types";
 
+// Cast supabase to any to avoid type errors until generated types catch up
+const db = supabase as any;
+
 // ─── Events ───
 
 export async function fetchEvents(): Promise<Event[]> {
