@@ -49,7 +49,7 @@ const EventAdmin = () => {
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
   const [pollDialogOpen, setPollDialogOpen] = useState(false);
-  useEffect(() => {
+  const [questionDialogOpen, setQuestionDialogOpen] = useState(false);
     if (!eventId) return;
     Promise.all([
       fetchEventById(eventId),
@@ -80,6 +80,16 @@ const EventAdmin = () => {
       toast.success(next === "paused" ? "Event paused" : "Event resumed");
     } catch {
       toast.error("Failed to update event status");
+    }
+  };
+
+  const handleDeleteQuestion = async (id: string) => {
+    try {
+      await deleteQuestion(id);
+      setQuestions((prev) => prev.filter((q) => q.id !== id));
+      toast.success("Question deleted");
+    } catch {
+      toast.error("Failed to delete question");
     }
   };
 
