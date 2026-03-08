@@ -2,6 +2,7 @@ export interface Event {
   id: string;
   title: string;
   code: string;
+  slug: string;
   pin: string | null;
   status: "live" | "paused" | "ended";
   moderation_enabled: boolean;
