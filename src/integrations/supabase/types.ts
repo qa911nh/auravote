@@ -14,7 +14,182 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      events: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          id: string
+          moderation_enabled: boolean
+          pin: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          moderation_enabled?: boolean
+          pin?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          moderation_enabled?: boolean
+          pin?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      poll_responses: {
+        Row: {
+          created_at: string
+          id: string
+          option_index: number
+          poll_id: string
+          voter_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          option_index: number
+          poll_id: string
+          voter_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          option_index?: number
+          poll_id?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_responses_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polls: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          is_active: boolean
+          options: Json
+          question: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          is_active?: boolean
+          options?: Json
+          question: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          is_active?: boolean
+          options?: Json
+          question?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polls_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      question_votes: {
+        Row: {
+          created_at: string
+          id: string
+          question_id: string
+          voter_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          question_id: string
+          voter_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          question_id?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_votes_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questions: {
+        Row: {
+          author_name: string | null
+          created_at: string
+          event_id: string
+          id: string
+          is_answered: boolean
+          is_approved: boolean
+          is_hidden: boolean
+          is_highlighted: boolean
+          text: string
+          votes: number
+        }
+        Insert: {
+          author_name?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          is_answered?: boolean
+          is_approved?: boolean
+          is_hidden?: boolean
+          is_highlighted?: boolean
+          text: string
+          votes?: number
+        }
+        Update: {
+          author_name?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          is_answered?: boolean
+          is_approved?: boolean
+          is_hidden?: boolean
+          is_highlighted?: boolean
+          text?: string
+          votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
