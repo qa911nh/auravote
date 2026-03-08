@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
+import { Check } from "lucide-react";
 import {
   fetchEventByCode,
   fetchQuestions,
@@ -19,7 +20,9 @@ import {
   toggleQuestionVote,
   getVotedQuestionIds,
   votePoll as votePollDb,
+  unvotePoll as unvotePollDb,
   getVotedPolls,
+  getPollResults,
   voteQuestion,
 } from "@/lib/supabase-helpers";
 

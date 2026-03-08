@@ -214,6 +214,15 @@ export async function votePoll(pollId: string, optionIndex: number, voterId: str
   if (error) throw error;
 }
 
+export async function unvotePoll(pollId: string, voterId: string): Promise<void> {
+  const { error } = await db
+    .from("poll_responses")
+    .delete()
+    .eq("poll_id", pollId)
+    .eq("voter_id", voterId);
+  if (error) throw error;
+}
+
 export async function getVotedPolls(eventId: string, voterId: string): Promise<Record<string, number>> {
   const { data } = await db
     .from("poll_responses")
