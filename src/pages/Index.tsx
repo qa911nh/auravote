@@ -12,7 +12,7 @@ const Index = () => {
     if (!isAdmin) {
       fetchFeaturedEvent().then((event) => {
         if (event) {
-          navigate(`/audience/${event.id}`, { replace: true });
+          navigate(`/audience/${event.slug}`, { replace: true });
         }
       });
     }

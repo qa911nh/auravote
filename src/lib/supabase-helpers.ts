@@ -35,15 +35,26 @@ export async function fetchEventByCode(code: string): Promise<Event | null> {
   return data ? mapEvent(data) : null;
 }
 
+export async function fetchEventBySlug(slug: string): Promise<Event | null> {
+  const { data, error } = await db
+    .from("events")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapEvent(data) : null;
+}
+
 export async function createEvent(event: {
   title: string;
   pin: string | null;
   moderation_enabled: boolean;
 }): Promise<Event> {
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const slug = generateSlug();
   const { data, error } = await db
     .from("events")
-    .insert({ ...event, code })
+    .insert({ ...event, code, slug })
     .select()
     .single();
   if (error) throw error;
@@ -65,11 +76,21 @@ export async function deleteEvent(id: string): Promise<void> {
   if (error) throw error;
 }
 
+function generateSlug(): string {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  let slug = "";
+  for (let i = 0; i < 7; i++) {
+    slug += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return slug;
+}
+
 function mapEvent(row: any): Event {
   return {
     id: row.id,
     title: row.title,
     code: row.code,
+    slug: row.slug,
     pin: row.pin,
     status: row.status as Event["status"],
     moderation_enabled: row.moderation_enabled,
