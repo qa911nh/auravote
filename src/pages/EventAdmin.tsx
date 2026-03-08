@@ -215,19 +215,25 @@ const EventAdmin = () => {
                 >
                   <CardContent className="flex items-start gap-4 p-4">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
-                      <ThumbsUp className="h-4 w-4 text-muted-foreground" />
+                      <button onClick={() => handleVote(q.id, 1)} className="text-muted-foreground hover:text-primary transition-colors">
+                        <ThumbsUp className="h-4 w-4" />
+                      </button>
                       <span className="text-sm font-semibold">{q.votes}</span>
+                      <button onClick={() => handleVote(q.id, -1)} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <ThumbsDown className="h-4 w-4" />
+                      </button>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm">{q.text}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {q.author_name ?? "Anonymous"} ·{" "}
-                        {new Date(q.created_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    </div>
+                     <div className="flex-1 min-w-0">
+                       <p className="text-sm">{q.text}</p>
+                       <p className="mt-1 text-xs text-muted-foreground">
+                         {q.author_name ?? "Anonymous"} ·{" "}
+                         {new Date(q.created_at).toLocaleTimeString([], {
+                           hour: "2-digit",
+                           minute: "2-digit",
+                         })}
+                       </p>
+                     </div>
+                    {isAdmin && (
                     <div className="flex items-center gap-1">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -302,6 +308,7 @@ const EventAdmin = () => {
                         <TooltipContent>Delete</TooltipContent>
                       </Tooltip>
                     </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}
