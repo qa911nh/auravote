@@ -181,6 +181,12 @@ const EventAdmin = () => {
           </TabsList>
 
           <TabsContent value="questions" className="space-y-3 mt-4">
+            <div className="flex justify-end">
+              <Button onClick={() => setQuestionDialogOpen(true)} size="sm">
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                New Question
+              </Button>
+            </div>
             {questions.length === 0 && (
               <p className="text-center text-sm text-muted-foreground py-8">No questions yet</p>
             )}
@@ -231,6 +237,34 @@ const EventAdmin = () => {
                       >
                         <EyeOff className="h-4 w-4" />
                       </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete question?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently remove this question and its votes.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => handleDeleteQuestion(q.id)}
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </CardContent>
                 </Card>
@@ -279,6 +313,12 @@ const EventAdmin = () => {
           onOpenChange={setPollDialogOpen}
           eventId={event.id}
           onCreated={(poll) => setPolls((prev) => [poll, ...prev])}
+        />
+        <CreateQuestionDialog
+          open={questionDialogOpen}
+          onOpenChange={setQuestionDialogOpen}
+          eventId={event.id}
+          onCreated={(question) => setQuestions((prev) => [question, ...prev])}
         />
       </main>
     </div>
