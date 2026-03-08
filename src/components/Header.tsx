@@ -16,7 +16,7 @@ const Header = () => {
         className="sticky top-0 z-50 border-b border-primary-foreground/10 px-6 py-3"
         style={{ background: "var(--gradient-header)" }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link to="/" className="flex items-center gap-2 text-primary-foreground">
             <Zap className="h-6 w-6" />
             <span className="text-xl font-bold tracking-tight">AuraVote</span>
@@ -26,16 +26,14 @@ const Header = () => {
             {isAdmin ? (
               <>
                 {location.pathname !== "/dashboard" && (
-                  <Button variant="secondary" size="sm" asChild>
+                  <Button variant="secondary" size="icon" className="h-7 w-7" asChild>
                     <Link to="/dashboard">
-                      <LayoutDashboard className="mr-1 h-3.5 w-3.5" />
-                      Dashboard
+                      <LayoutDashboard className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 )}
-                <Button variant="secondary" size="sm" onClick={logout}>
-                  <LogOut className="mr-1 h-3.5 w-3.5" />
-                  Logout
+                <Button variant="secondary" size="icon" className="h-7 w-7" onClick={logout}>
+                  <LogOut className="h-3.5 w-3.5" />
                 </Button>
               </>
             ) : (
