@@ -29,6 +29,7 @@ export const mockEvents: Event[] = [
     question_count: 8,
     poll_count: 1,
     is_featured: false,
+    image_url: null,
   },
   {
     id: "3",
