@@ -9,6 +9,7 @@ export interface Event {
   created_by: string;
   created_at: string;
   is_featured: boolean;
+  image_url: string | null;
   question_count?: number;
   poll_count?: number;
 }
