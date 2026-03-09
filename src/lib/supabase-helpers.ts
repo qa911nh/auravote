@@ -49,6 +49,7 @@ export async function createEvent(event: {
   title: string;
   pin: string | null;
   moderation_enabled: boolean;
+  image_url?: string | null;
 }): Promise<Event> {
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   const slug = generateSlug();
