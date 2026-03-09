@@ -49,6 +49,7 @@ export async function createEvent(event: {
   title: string;
   pin: string | null;
   moderation_enabled: boolean;
+  image_url?: string | null;
 }): Promise<Event> {
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   const slug = generateSlug();
@@ -124,6 +125,7 @@ function mapEvent(row: any): Event {
     created_by: row.created_by,
     created_at: row.created_at,
     is_featured: row.is_featured ?? false,
+    image_url: row.image_url ?? null,
   };
 }
 

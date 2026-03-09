@@ -14,6 +14,7 @@ export const mockEvents: Event[] = [
     question_count: 12,
     poll_count: 3,
     is_featured: false,
+    image_url: null,
   },
   {
     id: "2",
@@ -28,6 +29,7 @@ export const mockEvents: Event[] = [
     question_count: 8,
     poll_count: 1,
     is_featured: false,
+    image_url: null,
   },
   {
     id: "3",
@@ -42,6 +44,7 @@ export const mockEvents: Event[] = [
     question_count: 22,
     poll_count: 5,
     is_featured: false,
+    image_url: null,
   },
 ];
 

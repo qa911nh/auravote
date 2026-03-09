@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Event, Question, Poll } from "@/lib/types";
 import { getPollResults } from "@/lib/supabase-helpers";
@@ -20,16 +20,45 @@ export function useEventRealtime({
   polls,
   setEvent,
 }: UseEventRealtimeOptions) {
-  // Use refs so the subscription callback always has fresh data
-  // without needing to re-subscribe
   const pollsRef = useRef(polls);
   pollsRef.current = polls;
 
   const setEventRef = useRef(setEvent);
   setEventRef.current = setEvent;
 
+  // Buffer question changes and flush every 15 seconds
+  const questionBufferRef = useRef<
+    Array<{ type: "INSERT" | "UPDATE" | "DELETE"; payload: any }>
+  >([]);
+
+  const flushQuestionBuffer = useCallback(() => {
+    const buffer = questionBufferRef.current;
+    if (buffer.length === 0) return;
+    questionBufferRef.current = [];
+
+    setQuestions((prev) => {
+      let next = [...prev];
+      for (const entry of buffer) {
+        if (entry.type === "INSERT") {
+          if (!next.some((q) => q.id === entry.payload.id)) {
+            next = [entry.payload as Question, ...next];
+          }
+        } else if (entry.type === "UPDATE") {
+          next = next.map((q) =>
+            q.id === entry.payload.id ? (entry.payload as Question) : q
+          );
+        } else if (entry.type === "DELETE") {
+          next = next.filter((q) => q.id !== entry.payload.id);
+        }
+      }
+      return next;
+    });
+  }, [setQuestions]);
+
   useEffect(() => {
     if (!eventId) return;
+
+    const intervalId = setInterval(flushQuestionBuffer, 15000);
 
     const channel = supabase
       .channel(`event-realtime-${eventId}`)
@@ -38,16 +67,11 @@ export function useEventRealtime({
         { event: "*", schema: "public", table: "questions", filter: `event_id=eq.${eventId}` },
         (payload: any) => {
           if (payload.eventType === "INSERT") {
-            setQuestions((prev) => {
-              if (prev.some((q) => q.id === payload.new.id)) return prev;
-              return [payload.new as Question, ...prev];
-            });
+            questionBufferRef.current.push({ type: "INSERT", payload: payload.new });
           } else if (payload.eventType === "UPDATE") {
-            setQuestions((prev) =>
-              prev.map((q) => (q.id === payload.new.id ? (payload.new as Question) : q))
-            );
+            questionBufferRef.current.push({ type: "UPDATE", payload: payload.new });
           } else if (payload.eventType === "DELETE") {
-            setQuestions((prev) => prev.filter((q) => q.id !== payload.old.id));
+            questionBufferRef.current.push({ type: "DELETE", payload: payload.old });
           }
         }
       )
@@ -61,7 +85,6 @@ export function useEventRealtime({
               if (prev.some((p) => p.id === newPoll.id)) return prev;
               return [newPoll, ...prev];
             });
-            // Fetch initial results for the new poll
             getPollResults(newPoll.id).then((results) => {
               setPollResults((prev) => ({ ...prev, [newPoll.id]: results }));
             }).catch(() => {});
@@ -79,8 +102,6 @@ export function useEventRealtime({
         async (payload: any) => {
           const pollId = payload.new?.poll_id ?? payload.old?.poll_id;
 
-          // DELETE payloads may not include poll_id unless replica identity is FULL.
-          // In that case, refresh all polls for this event so unvotes stay in sync across devices.
           if (!pollId) {
             try {
               await Promise.all(
@@ -120,8 +141,9 @@ export function useEventRealtime({
       .subscribe();
 
     return () => {
+      clearInterval(intervalId);
+      flushQuestionBuffer(); // flush remaining on unmount
       supabase.removeChannel(channel);
     };
-    // Only re-subscribe when eventId changes — everything else uses refs or setState
-  }, [eventId, setQuestions, setPolls, setPollResults]);
+  }, [eventId, setQuestions, setPolls, setPollResults, flushQuestionBuffer]);
 }

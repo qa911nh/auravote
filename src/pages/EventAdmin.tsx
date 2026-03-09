@@ -349,7 +349,8 @@ const EventAdmin = () => {
               const sortedActive = [...active].sort((a, b) => {
                 if (a.is_highlighted && !b.is_highlighted) return -1;
                 if (!a.is_highlighted && b.is_highlighted) return 1;
-                return b.votes - a.votes;
+                if (b.votes !== a.votes) return b.votes - a.votes;
+                return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
               });
               const sortedAnswered = [...answered].sort(
                 (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
