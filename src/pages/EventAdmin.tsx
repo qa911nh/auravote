@@ -691,7 +691,13 @@ const EventAdmin = () => {
                                   {String.fromCharCode(65 + i)}
                                 </span>
                               </span>
-                              <span className="relative flex-1">{option.text}</span>
+                              <span className="relative flex-1">
+                                {option.type === "freetext" ? (
+                                  <span className="flex items-center gap-1 text-muted-foreground">
+                                    <AlignLeft className="h-3.5 w-3.5" /> Free text
+                                  </span>
+                                ) : option.text}
+                              </span>
                               {showResults && (
                                 <span className="relative text-xs font-semibold text-muted-foreground ml-2">
                                   {count} ({pct}%)
