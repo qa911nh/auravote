@@ -280,7 +280,7 @@ export async function fetchPolls(eventId: string): Promise<Poll[]> {
 export async function createPoll(p: {
   event_id: string;
   question: string;
-  options: string[];
+  options: PollOption[];
 }): Promise<Poll> {
   const { data, error } = await db
     .from("polls")
@@ -288,7 +288,7 @@ export async function createPoll(p: {
     .select()
     .single();
   if (error) throw error;
-  return { ...data, options: data.options as string[] };
+  return { ...data, options: normalizePollOptions(data.options) };
 }
 
 export async function updatePollActive(id: string, is_active: boolean): Promise<void> {
