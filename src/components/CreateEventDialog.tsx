@@ -11,8 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImagePlus, X } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import type { Event } from "@/lib/types";
-import { createEvent } from "@/lib/supabase-helpers";
+import { createEvent, toggleFeaturedEvent } from "@/lib/supabase-helpers";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
