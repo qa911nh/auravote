@@ -78,6 +78,10 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
         moderation_enabled: false,
         image_url: imageUrl,
       });
+      if (isFeatured) {
+        await toggleFeaturedEvent(newEvent.id, true);
+        newEvent.is_featured = true;
+      }
       onCreated(newEvent);
       setTitle("");
       removeImage();
