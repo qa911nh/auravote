@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Event, Question, Poll, PollResponse } from "./types";
+import type { Event, Question, Poll, PollResponse, PollOption } from "./types";
 
 // Cast to any to work around generated types not yet reflecting new tables
 const db = supabase as any;
