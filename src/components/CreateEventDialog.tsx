@@ -11,8 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImagePlus, X } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import type { Event } from "@/lib/types";
-import { createEvent } from "@/lib/supabase-helpers";
+import { createEvent, toggleFeaturedEvent } from "@/lib/supabase-helpers";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -27,6 +28,7 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
   const [submitting, setSubmitting] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isFeatured, setIsFeatured] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,8 +78,13 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
         moderation_enabled: false,
         image_url: imageUrl,
       });
+      if (isFeatured) {
+        await toggleFeaturedEvent(newEvent.id, true);
+        newEvent.is_featured = true;
+      }
       onCreated(newEvent);
       setTitle("");
+      setIsFeatured(true);
       removeImage();
       onOpenChange(false);
     } catch {
@@ -142,6 +149,15 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
                 <span className="text-sm font-medium">Click to upload image</span>
               </button>
             )}
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Label htmlFor="featured">Featured Event</Label>
+            <Switch
+              id="featured"
+              checked={isFeatured}
+              onCheckedChange={setIsFeatured}
+            />
           </div>
         </div>
 
