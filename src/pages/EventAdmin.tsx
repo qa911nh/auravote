@@ -35,7 +35,8 @@ import {
   Plus,
   Trash2,
   Video,
-  Pencil } from
+  Pencil,
+  AlignLeft } from
 "lucide-react";
 import { toast } from "sonner";
 import type { Event, Question, Poll } from "@/lib/types";
