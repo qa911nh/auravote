@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ThumbsUp, ThumbsDown, MessageSquare, BarChart3, Send } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MessageSquare, BarChart3, Send, AlignLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
@@ -39,6 +39,7 @@ const AudienceView = () => {
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
+  const [freetextInputs, setFreetextInputs] = useState<Record<string, string>>({});
 
   const voterId = getVoterId();
 
@@ -142,8 +143,15 @@ const AudienceView = () => {
     }
   };
 
-  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+  const handleVotePoll = async (pollId: string, optionIndex: number, responseText?: string) => {
     const alreadyVoted = votedPolls[pollId];
+    // For freetext options, require text
+    const poll = polls.find((p) => p.id === pollId);
+    const opt = poll?.options[optionIndex];
+    if (opt?.type === "freetext" && !responseText?.trim()) {
+      toast.error("Please enter a response");
+      return;
+    }
     try {
       if (alreadyVoted === optionIndex) {
         // Unvote
@@ -172,7 +180,7 @@ const AudienceView = () => {
             },
           }));
         }
-        await votePollDb(pollId, optionIndex, voterId);
+        await votePollDb(pollId, optionIndex, voterId, responseText?.trim());
         setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
         setPollResults((prev) => ({
           ...prev,
@@ -181,6 +189,14 @@ const AudienceView = () => {
             [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1,
           },
         }));
+        // Clear freetext input after voting
+        if (responseText) {
+          setFreetextInputs((prev) => {
+            const next = { ...prev };
+            delete next[`${pollId}-${optionIndex}`];
+            return next;
+          });
+        }
       }
     } catch {
       toast.error("Failed to vote on poll");
@@ -384,6 +400,37 @@ const AudienceView = () => {
                           const count = results[i] ?? 0;
                           const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
                           const showResults = hasVoted || isClosed;
+                          const freetextKey = `${poll.id}-${i}`;
+
+                          if (option.type === "freetext" && !hasVoted && !isClosed) {
+                            return (
+                              <div key={i} className="flex gap-2">
+                                <div className="flex items-center gap-2 flex-1">
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
+                                    {String.fromCharCode(65 + i)}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    placeholder="Type your answer…"
+                                    maxLength={80}
+                                    value={freetextInputs[freetextKey] ?? ""}
+                                    onChange={(e) =>
+                                      setFreetextInputs((prev) => ({ ...prev, [freetextKey]: e.target.value }))
+                                    }
+                                    disabled={isPaused || !poll.is_active}
+                                    className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  />
+                                </div>
+                                <Button
+                                  size="sm"
+                                  disabled={isPaused || !poll.is_active || !(freetextInputs[freetextKey]?.trim())}
+                                  onClick={() => handleVotePoll(poll.id, i, freetextInputs[freetextKey])}
+                                >
+                                  <Send className="h-3.5 w-3.5" />
+                                </Button>
+                              </div>
+                            );
+                          }
 
                           return (
                             <button
@@ -410,7 +457,13 @@ const AudienceView = () => {
                                   {String.fromCharCode(65 + i)}
                                 </span>
                               </span>
-                              <span className="relative flex-1">{option}</span>
+                              <span className="relative flex-1">
+                                {option.type === "freetext" ? (
+                                  <span className="flex items-center gap-1 text-muted-foreground">
+                                    <AlignLeft className="h-3.5 w-3.5" /> Free text
+                                  </span>
+                                ) : option.text}
+                              </span>
                               {showResults && (
                                 <span className="relative text-xs font-semibold text-muted-foreground ml-2">
                                   {pct}%
