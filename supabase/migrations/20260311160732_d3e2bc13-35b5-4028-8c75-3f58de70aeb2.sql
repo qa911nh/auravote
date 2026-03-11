@@ -1,0 +1,1 @@
+ALTER TABLE public.poll_responses ADD COLUMN response_text text;
