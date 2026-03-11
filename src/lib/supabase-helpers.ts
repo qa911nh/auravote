@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Event, Question, Poll, PollResponse, PollOption } from "./types";
+import type { Event, Question, Poll, PollResponse } from "./types";
 
 // Cast to any to work around generated types not yet reflecting new tables
 const db = supabase as any;
@@ -256,14 +256,6 @@ export async function getVotedQuestionIds(eventId: string, voterId: string): Pro
 
 // ─── Polls ───
 
-function normalizePollOptions(raw: any): PollOption[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map((o: any) => {
-    if (typeof o === "string") return { text: o, type: "choice" as const };
-    return { text: o.text ?? "", type: o.type === "freetext" ? "freetext" as const : "choice" as const };
-  });
-}
-
 export async function fetchPolls(eventId: string): Promise<Poll[]> {
   const { data, error } = await db
     .from("polls")
@@ -273,14 +265,14 @@ export async function fetchPolls(eventId: string): Promise<Poll[]> {
   if (error) throw error;
   return (data ?? []).map((p: any) => ({
     ...p,
-    options: normalizePollOptions(p.options),
+    options: p.options as string[],
   }));
 }
 
 export async function createPoll(p: {
   event_id: string;
   question: string;
-  options: PollOption[];
+  options: string[];
 }): Promise<Poll> {
   const { data, error } = await db
     .from("polls")
@@ -288,7 +280,7 @@ export async function createPoll(p: {
     .select()
     .single();
   if (error) throw error;
-  return { ...data, options: normalizePollOptions(data.options) };
+  return { ...data, options: data.options as string[] };
 }
 
 export async function updatePollActive(id: string, is_active: boolean): Promise<void> {
@@ -305,21 +297,11 @@ export async function deletePoll(id: string): Promise<void> {
 
 // ─── Poll Responses ───
 
-export async function votePoll(pollId: string, optionIndex: number, voterId: string, responseText?: string): Promise<void> {
-  const row: any = { poll_id: pollId, option_index: optionIndex, voter_id: voterId };
-  if (responseText !== undefined) row.response_text = responseText;
-  const { error } = await db.from("poll_responses").insert(row);
-  if (error) throw error;
-}
-
-export async function getFreetextResponses(pollId: string, optionIndex: number): Promise<string[]> {
-  const { data } = await db
+export async function votePoll(pollId: string, optionIndex: number, voterId: string): Promise<void> {
+  const { error } = await db
     .from("poll_responses")
-    .select("response_text")
-    .eq("poll_id", pollId)
-    .eq("option_index", optionIndex)
-    .not("response_text", "is", null);
-  return (data ?? []).map((d: any) => d.response_text).filter(Boolean);
+    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId });
+  if (error) throw error;
 }
 
 export async function unvotePoll(pollId: string, voterId: string): Promise<void> {

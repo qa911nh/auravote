@@ -34,18 +34,11 @@ export interface QuestionVote {
   created_at: string;
 }
 
-export type PollOptionType = "choice" | "freetext";
-
-export interface PollOption {
-  text: string;
-  type: PollOptionType;
-}
-
 export interface Poll {
   id: string;
   event_id: string;
   question: string;
-  options: PollOption[];
+  options: string[];
   is_active: boolean;
   created_at: string;
 }
@@ -55,6 +48,5 @@ export interface PollResponse {
   poll_id: string;
   option_index: number;
   voter_id: string;
-  response_text: string | null;
   created_at: string;
 }

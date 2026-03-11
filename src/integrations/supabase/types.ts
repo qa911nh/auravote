@@ -91,7 +91,6 @@ export type Database = {
           id: string
           option_index: number
           poll_id: string
-          response_text: string | null
           voter_id: string
         }
         Insert: {
@@ -99,7 +98,6 @@ export type Database = {
           id?: string
           option_index: number
           poll_id: string
-          response_text?: string | null
           voter_id: string
         }
         Update: {
@@ -107,7 +105,6 @@ export type Database = {
           id?: string
           option_index?: number
           poll_id?: string
-          response_text?: string | null
           voter_id?: string
         }
         Relationships: [

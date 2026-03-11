@@ -29,7 +29,7 @@ const FullscreenPresent = ({ item, onClose }: FullscreenPresentProps) => {
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-accent text-base font-bold text-accent-foreground">
                       {String.fromCharCode(65 + i)}
                     </span>
-                    <span className="flex-1 font-medium">{option.text}</span>
+                    <span className="flex-1 font-medium">{option}</span>
                     <span className="text-base font-bold text-muted-foreground">
                       {count} ({pct}%)
                     </span>
