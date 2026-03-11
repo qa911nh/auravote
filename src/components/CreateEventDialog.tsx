@@ -28,6 +28,7 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
   const [submitting, setSubmitting] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isFeatured, setIsFeatured] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
