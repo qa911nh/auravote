@@ -150,6 +150,15 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
               </button>
             )}
           </div>
+
+          <div className="flex items-center justify-between">
+            <Label htmlFor="featured">Featured Event</Label>
+            <Switch
+              id="featured"
+              checked={isFeatured}
+              onCheckedChange={setIsFeatured}
+            />
+          </div>
         </div>
 
         <DialogFooter>
