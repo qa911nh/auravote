@@ -256,6 +256,14 @@ export async function getVotedQuestionIds(eventId: string, voterId: string): Pro
 
 // ─── Polls ───
 
+function normalizePollOptions(raw: any): PollOption[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((o: any) => {
+    if (typeof o === "string") return { text: o, type: "choice" as const };
+    return { text: o.text ?? "", type: o.type === "freetext" ? "freetext" as const : "choice" as const };
+  });
+}
+
 export async function fetchPolls(eventId: string): Promise<Poll[]> {
   const { data, error } = await db
     .from("polls")
@@ -265,7 +273,7 @@ export async function fetchPolls(eventId: string): Promise<Poll[]> {
   if (error) throw error;
   return (data ?? []).map((p: any) => ({
     ...p,
-    options: p.options as string[],
+    options: normalizePollOptions(p.options),
   }));
 }
 
