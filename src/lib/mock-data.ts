@@ -104,7 +104,7 @@ export const mockPolls: Poll[] = [
     id: "p1",
     event_id: "1",
     question: "What day works best for the team offsite?",
-    options: ["Monday", "Wednesday", "Friday"],
+    options: [{ text: "Monday", type: "choice" }, { text: "Wednesday", type: "choice" }, { text: "Friday", type: "choice" }],
     is_active: true,
     created_at: new Date(Date.now() - 1800000).toISOString(),
   },
