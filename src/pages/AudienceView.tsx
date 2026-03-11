@@ -143,8 +143,15 @@ const AudienceView = () => {
     }
   };
 
-  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+  const handleVotePoll = async (pollId: string, optionIndex: number, responseText?: string) => {
     const alreadyVoted = votedPolls[pollId];
+    // For freetext options, require text
+    const poll = polls.find((p) => p.id === pollId);
+    const opt = poll?.options[optionIndex];
+    if (opt?.type === "freetext" && !responseText?.trim()) {
+      toast.error("Please enter a response");
+      return;
+    }
     try {
       if (alreadyVoted === optionIndex) {
         // Unvote
@@ -173,7 +180,7 @@ const AudienceView = () => {
             },
           }));
         }
-        await votePollDb(pollId, optionIndex, voterId);
+        await votePollDb(pollId, optionIndex, voterId, responseText?.trim());
         setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
         setPollResults((prev) => ({
           ...prev,
@@ -182,6 +189,14 @@ const AudienceView = () => {
             [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1,
           },
         }));
+        // Clear freetext input after voting
+        if (responseText) {
+          setFreetextInputs((prev) => {
+            const next = { ...prev };
+            delete next[`${pollId}-${optionIndex}`];
+            return next;
+          });
+        }
       }
     } catch {
       toast.error("Failed to vote on poll");
