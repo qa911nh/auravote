@@ -410,7 +410,7 @@ const AudienceView = () => {
                                   {String.fromCharCode(65 + i)}
                                 </span>
                               </span>
-                              <span className="relative flex-1">{option}</span>
+                              <span className="relative flex-1">{option.text}</span>
                               {showResults && (
                                 <span className="relative text-xs font-semibold text-muted-foreground ml-2">
                                   {pct}%

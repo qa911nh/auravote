@@ -112,7 +112,7 @@ export const mockPolls: Poll[] = [
     id: "p2",
     event_id: "1",
     question: "Preferred lunch option?",
-    options: ["Pizza", "Sushi", "Tacos", "Salad"],
+    options: [{ text: "Pizza", type: "choice" }, { text: "Sushi", type: "choice" }, { text: "Tacos", type: "choice" }, { text: "Salad", type: "choice" }],
     is_active: false,
     created_at: new Date(Date.now() - 3600000).toISOString(),
   },
