@@ -305,11 +305,21 @@ export async function deletePoll(id: string): Promise<void> {
 
 // ─── Poll Responses ───
 
-export async function votePoll(pollId: string, optionIndex: number, voterId: string): Promise<void> {
-  const { error } = await db
-    .from("poll_responses")
-    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId });
+export async function votePoll(pollId: string, optionIndex: number, voterId: string, responseText?: string): Promise<void> {
+  const row: any = { poll_id: pollId, option_index: optionIndex, voter_id: voterId };
+  if (responseText !== undefined) row.response_text = responseText;
+  const { error } = await db.from("poll_responses").insert(row);
   if (error) throw error;
+}
+
+export async function getFreetextResponses(pollId: string, optionIndex: number): Promise<string[]> {
+  const { data } = await db
+    .from("poll_responses")
+    .select("response_text")
+    .eq("poll_id", pollId)
+    .eq("option_index", optionIndex)
+    .not("response_text", "is", null);
+  return (data ?? []).map((d: any) => d.response_text).filter(Boolean);
 }
 
 export async function unvotePoll(pollId: string, voterId: string): Promise<void> {
