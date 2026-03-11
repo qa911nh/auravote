@@ -84,6 +84,7 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
       }
       onCreated(newEvent);
       setTitle("");
+      setIsFeatured(true);
       removeImage();
       onOpenChange(false);
     } catch {
