@@ -98,6 +98,7 @@ const AudienceView = () => {
         is_approved: !event.moderation_enabled,
       });
       setQuestions((prev) => [q, ...prev]);
+      setName("");
       setNewQuestion("");
       toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
     } catch (err: any) {
@@ -256,8 +257,8 @@ const AudienceView = () => {
                     <Input
                       placeholder="Type your comment…"
                       value={newQuestion}
-                      onChange={(e) => setNewQuestion(e.target.value.slice(0, 150))}
-                      maxLength={150}
+                      onChange={(e) => setNewQuestion(e.target.value.slice(0, 140))}
+                      maxLength={140}
                       onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()}
                     />
                     <Button size="icon" onClick={handleSubmitQuestion} disabled={!newQuestion.trim()}>
