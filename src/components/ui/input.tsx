@@ -28,7 +28,13 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         <p
           className={cn(
             "mt-1 text-xs text-right",
-            count >= limit ? "text-destructive" : "text-muted-foreground"
+            count >= limit
+              ? "text-destructive"
+              : count >= 130
+              ? "text-orange-500"
+              : count >= 120
+              ? "text-yellow-500"
+              : "text-muted-foreground"
           )}
         >
           {count}/{limit}

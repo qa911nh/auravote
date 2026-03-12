@@ -67,8 +67,8 @@ const CreateQuestionDialog = ({ open, onOpenChange, eventId, onCreated }: Create
               id="question-text"
               placeholder="Type the comment here…"
               value={text}
-              onChange={(e) => setText(e.target.value.slice(0, 150))}
-              maxLength={150}
+              onChange={(e) => setText(e.target.value.slice(0, 140))}
+              maxLength={140}
               rows={3}
             />
           </div>

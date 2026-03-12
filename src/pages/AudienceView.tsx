@@ -98,6 +98,7 @@ const AudienceView = () => {
         is_approved: !event.moderation_enabled,
       });
       setQuestions((prev) => [q, ...prev]);
+      setName("");
       setNewQuestion("");
       toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
     } catch (err: any) {
