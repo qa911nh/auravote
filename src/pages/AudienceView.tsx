@@ -295,7 +295,8 @@ const AudienceView = () => {
               const renderCard = (q: Question) => (
                 <Card
                   key={q.id}
-                  className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""}`}
+                  id={`comment-${q.id}`}
+                  className={`transition-all duration-500 ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""} ${highlightedCommentId === q.id ? "ring-2 ring-primary/50 bg-accent animate-[highlight-fade_3s_ease-out]" : ""}`}
                 >
                   <CardContent className="flex items-start gap-4 p-4">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
