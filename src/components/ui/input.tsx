@@ -7,7 +7,6 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     const count = typeof value === "string" ? value.length : 0;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      setCount(e.target.value.length);
       if (onChange) {
         onChange(e);
       }
