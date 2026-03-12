@@ -2,9 +2,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
-  ({ className, type, onChange, ...props }, ref) => {
-    const [count, setCount] = React.useState(0);
+  ({ className, type, onChange, value, ...props }, ref) => {
     const limit = 140;
+    const count = typeof value === "string" ? value.length : 0;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       setCount(e.target.value.length);
