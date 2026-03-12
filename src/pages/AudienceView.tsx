@@ -102,6 +102,15 @@ const AudienceView = () => {
       setName("");
       setNewQuestion("");
       toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
+      // Jump to and highlight new comment
+      setHighlightedCommentId(q.id);
+      setTimeout(() => {
+        const el = document.getElementById(`comment-${q.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
+      setTimeout(() => setHighlightedCommentId(null), 3000);
     } catch (err: any) {
       if (err?.message === "blocked") {
         toast.error("You have been blocked from commenting on this event.");
