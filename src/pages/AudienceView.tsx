@@ -222,9 +222,9 @@ const AudienceView = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-2xl px-6 py-8">
+      <main className="mx-auto max-w-2xl px-6 pt-5 pb-8">
         {event.image_url && (
-          <div className="mb-4 w-full rounded-lg overflow-hidden border border-border">
+          <div className="mb-5 w-full rounded-lg overflow-hidden border border-border">
             <img
               src={event.image_url}
               alt={event.title}
