@@ -228,7 +228,7 @@ const AudienceView = () => {
             <img
             src={event.image_url}
             alt={event.title}
-            className="w-full h-48 border object-contain" />
+            className="w-full h-48 border object-fill" />
           
           </div>
         }
