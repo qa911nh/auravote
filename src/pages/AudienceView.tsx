@@ -224,7 +224,7 @@ const AudienceView = () => {
       <Header />
       <main className="mx-auto max-w-2xl px-6 pt-2 pb-2">
         {event.image_url &&
-        <div className="mb-5 w-full rounded-lg overflow-hidden border border-border">
+        <div className="mb-2 w-full rounded-lg overflow-hidden border border-border">
             <img
             src={event.image_url}
             alt={event.title}
@@ -232,7 +232,7 @@ const AudienceView = () => {
           
           </div>
         }
-        <div className="mb-6 text-center">
+        <div className="mb-2 text-center">
           <h1 className="text-xl font-bold">{event.title}</h1>
         </div>
 
