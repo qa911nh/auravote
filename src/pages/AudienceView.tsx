@@ -222,7 +222,7 @@ const AudienceView = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-2xl px-6 pt-5 pb-8">
+      <main className="mx-auto max-w-2xl px-6 pt-2 pb-2">
         {event.image_url &&
         <div className="mb-5 w-full rounded-lg overflow-hidden border border-border">
             <img
@@ -236,7 +236,7 @@ const AudienceView = () => {
           <h1 className="text-xl font-bold">{event.title}</h1>
         </div>
 
-        <Tabs defaultValue="polls">
+        <Tabs defaultValue="polls" className="mb-2">
           <TabsList className="w-full">
             <TabsTrigger value="polls" className="flex-1 gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Polls
