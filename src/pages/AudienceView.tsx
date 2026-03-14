@@ -236,7 +236,7 @@ const AudienceView = () => {
           <h1 className="text-xl font-bold">{event.title}</h1>
         </div>
 
-        <Tabs defaultValue="polls">
+        <Tabs defaultValue="polls" className="mb-2">
           <TabsList className="w-full">
             <TabsTrigger value="polls" className="flex-1 gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Polls
