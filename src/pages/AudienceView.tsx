@@ -363,7 +363,7 @@ const AudienceView = () => {
             })()}
           </TabsContent>
 
-          <TabsContent value="polls" className="mt-4 space-y-4">
+          <TabsContent value="polls" className="mt-2 space-y-4">
             {isPaused &&
             <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
                 This event is paused — voting is disabled.
