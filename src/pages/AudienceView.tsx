@@ -297,7 +297,7 @@ const AudienceView = () => {
                 id={`comment-${q.id}`}
                 className={`transition-all duration-500 ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""} ${highlightedCommentId === q.id ? "ring-2 ring-primary/50 bg-accent animate-[highlight-fade_3s_ease-out]" : ""}`}>
                 
-                  <CardContent className="flex items-start gap-4 p-4">
+                  <CardContent className="flex items-start gap-4 px-4 py-2">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
                       <button
                       onClick={() => handleVote(q.id, "up")}
