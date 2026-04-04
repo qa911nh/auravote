@@ -17,7 +17,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-2xl px-6 py-16">
+      <main className="mx-auto max-w-2xl px-6 pt-6 pb-16">
         {loading && (
           <p className="text-center text-muted-foreground">Loading…</p>
         )}
