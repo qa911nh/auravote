@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
+import { useThrottledSort } from "@/hooks/use-throttled-sort";
 import { useParams } from "react-router-dom";
 import Header from "@/components/Header";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -88,6 +89,15 @@ const AudienceView = () => {
   });
 
   const isPaused = event?.status === "paused";
+
+  // Throttled sort for active (non-answered) comments
+  const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef } =
+    useThrottledSort(questions, (q) => q.is_approved && !q.is_hidden && !q.is_answered);
+
+  // Answered comments (not throttled, just sorted by date)
+  const answeredQuestions = questions
+    .filter((q) => q.is_approved && !q.is_hidden && q.is_answered)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
   const handleSubmitQuestion = async () => {
     if (!newQuestion.trim() || !event) return;
@@ -260,7 +270,9 @@ const AudienceView = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value.slice(0, 50))}
                   maxLength={50}
-                  className="text-sm" />
+                  className="text-sm"
+                  onFocus={() => { isInteractingRef.current = true; }}
+                  onBlur={() => { isInteractingRef.current = false; }} />
                 
                   <div className="flex gap-2">
                     <Input
@@ -268,7 +280,9 @@ const AudienceView = () => {
                     value={newQuestion}
                     onChange={(e) => setNewQuestion(e.target.value.slice(0, 140))}
                     maxLength={140}
-                    onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()} />
+                    onKeyDown={(e) => e.key === "Enter" && handleSubmitQuestion()}
+                    onFocus={() => { isInteractingRef.current = true; }}
+                    onBlur={() => { isInteractingRef.current = false; }} />
                   
                     <Button size="icon" onClick={handleSubmitQuestion} disabled={!newQuestion.trim()}>
                       <Send className="h-4 w-4" />
@@ -278,52 +292,38 @@ const AudienceView = () => {
               </Card>
             }
 
-            {(() => {
-              const visible = questions.filter((q) => q.is_approved && !q.is_hidden);
-              const active = visible.filter((q) => !q.is_answered);
-              const answered = visible.filter((q) => q.is_answered);
-              const sortedActive = [...active].sort((a, b) => {
-                if (a.is_highlighted && !b.is_highlighted) return -1;
-                if (!a.is_highlighted && b.is_highlighted) return 1;
-                if (b.votes !== a.votes) return b.votes - a.votes;
-                return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-              });
-              const sortedAnswered = answered.sort(
-                (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-              );
-              const renderCard = (q: Question) =>
-              <Card
-                key={q.id}
-                id={`comment-${q.id}`}
-                className={`transition-all duration-500 ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""} ${highlightedCommentId === q.id ? "ring-2 ring-primary/50 bg-accent animate-[highlight-fade_3s_ease-out]" : ""}`}>
-                
+            <div ref={activeContainerRef} className="space-y-2">
+              {throttledActive.map((q) => (
+                <Card
+                  key={q.id}
+                  id={`comment-${q.id}`}
+                  data-comment-id={q.id}
+                  className={`${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${highlightedCommentId === q.id ? "ring-2 ring-primary/50 bg-accent animate-[highlight-fade_3s_ease-out]" : ""}`}>
                   <CardContent className="flex items-start gap-4 px-4 py-2">
                     <div className="flex flex-col items-center gap-1 pt-0.5">
                       <button
-                      onClick={() => handleVote(q.id, "up")}
-                      disabled={isPaused}
-                      className={`transition-colors ${
-                      isPaused ?
-                      "opacity-50 cursor-not-allowed text-muted-foreground" :
-                      voteState[q.id] === "up" ?
-                      "text-green-500" :
-                      "text-muted-foreground hover:text-primary"}`
-                      }>
-                      
+                        onClick={() => handleVote(q.id, "up")}
+                        disabled={isPaused}
+                        onMouseEnter={() => { isInteractingRef.current = true; }}
+                        onMouseLeave={() => { isInteractingRef.current = false; }}
+                        className={`transition-colors ${
+                          isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
+                          voteState[q.id] === "up" ? "text-green-500" :
+                          "text-muted-foreground hover:text-primary"
+                        }`}>
                         <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
                       </button>
                       <span className="text-sm font-semibold">{q.votes}</span>
                       <button
-                      onClick={() => handleVote(q.id, "down")}
-                      disabled={isPaused}
-                      className={`transition-colors ${
-                      isPaused ?
-                      "opacity-50 cursor-not-allowed text-muted-foreground" :
-                      voteState[q.id] === "down" ?
-                      "text-destructive" :
-                      "text-muted-foreground hover:text-destructive"}`
-                      }>
-                      
+                        onClick={() => handleVote(q.id, "down")}
+                        disabled={isPaused}
+                        onMouseEnter={() => { isInteractingRef.current = true; }}
+                        onMouseLeave={() => { isInteractingRef.current = false; }}
+                        className={`transition-colors ${
+                          isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
+                          voteState[q.id] === "down" ? "text-destructive" :
+                          "text-muted-foreground hover:text-destructive"
+                        }`}>
                         <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
                       </button>
                     </div>
@@ -331,36 +331,63 @@ const AudienceView = () => {
                       <p className="text-sm">{q.text}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {q.author_name ?? "Anonymous"} ·{" "}
-                        {new Date(q.created_at).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit"
-                      })}
-                        {q.is_answered &&
-                      <Badge variant="secondary" className="ml-2 text-[10px]">
-                            Answered
-                          </Badge>
-                      }
+                        {new Date(q.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
                   </CardContent>
-                </Card>;
+                </Card>
+              ))}
+            </div>
 
-              return (
-                <>
-                  {sortedActive.map(renderCard)}
-                  {sortedAnswered.length > 0 &&
-                  <>
-                      <div className="flex items-center gap-3 py-2">
-                        <Separator className="flex-1" />
-                        <span className="text-xs font-medium text-muted-foreground">Answered</span>
-                        <Separator className="flex-1" />
+            {answeredQuestions.length > 0 && (
+              <>
+                <div className="flex items-center gap-3 py-2">
+                  <Separator className="flex-1" />
+                  <span className="text-xs font-medium text-muted-foreground">Answered</span>
+                  <Separator className="flex-1" />
+                </div>
+                {answeredQuestions.map((q) => (
+                  <Card
+                    key={q.id}
+                    id={`comment-${q.id}`}
+                    className="opacity-75">
+                    <CardContent className="flex items-start gap-4 px-4 py-2">
+                      <div className="flex flex-col items-center gap-1 pt-0.5">
+                        <button
+                          onClick={() => handleVote(q.id, "up")}
+                          disabled={isPaused}
+                          className={`transition-colors ${
+                            isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
+                            voteState[q.id] === "up" ? "text-green-500" :
+                            "text-muted-foreground hover:text-primary"
+                          }`}>
+                          <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
+                        </button>
+                        <span className="text-sm font-semibold">{q.votes}</span>
+                        <button
+                          onClick={() => handleVote(q.id, "down")}
+                          disabled={isPaused}
+                          className={`transition-colors ${
+                            isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
+                            voteState[q.id] === "down" ? "text-destructive" :
+                            "text-muted-foreground hover:text-destructive"
+                          }`}>
+                          <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
+                        </button>
                       </div>
-                      {sortedAnswered.map(renderCard)}
-                    </>
-                  }
-                </>);
-
-            })()}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm">{q.text}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {q.author_name ?? "Anonymous"} ·{" "}
+                          {new Date(q.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          <Badge variant="secondary" className="ml-2 text-[10px]">Answered</Badge>
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </>
+            )}
           </TabsContent>
 
           <TabsContent value="polls" className="mt-2 space-y-4">
