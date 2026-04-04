@@ -90,6 +90,15 @@ const AudienceView = () => {
 
   const isPaused = event?.status === "paused";
 
+  // Throttled sort for active (non-answered) comments
+  const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef } =
+    useThrottledSort(questions, (q) => q.is_approved && !q.is_hidden && !q.is_answered);
+
+  // Answered comments (not throttled, just sorted by date)
+  const answeredQuestions = questions
+    .filter((q) => q.is_approved && !q.is_hidden && q.is_answered)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
   const handleSubmitQuestion = async () => {
     if (!newQuestion.trim() || !event) return;
     try {
