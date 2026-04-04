@@ -246,7 +246,7 @@ const AudienceView = () => {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="questions" className="mt-2 space-y-4">
+          <TabsContent value="questions" className="mt-2 space-y-2">
             {isPaused &&
             <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
                 This event is paused — voting and new comments are disabled.
