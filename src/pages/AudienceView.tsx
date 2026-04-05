@@ -91,7 +91,7 @@ const AudienceView = () => {
   const isPaused = event?.status === "paused";
 
   // Throttled sort for active (non-answered) comments
-  const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef } =
+  const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef, setFollowCommentId } =
     useThrottledSort(questions, (q) => q.is_approved && !q.is_hidden && !q.is_answered);
 
   // Answered comments (not throttled, just sorted by date)
@@ -111,7 +111,8 @@ const AudienceView = () => {
       setQuestions((prev) => [q, ...prev]);
       setNewQuestion("");
       toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
-      // Jump to and highlight new comment
+      // Jump to and highlight new comment; follow it on reorder
+      setFollowCommentId(q.id);
       setHighlightedCommentId(q.id);
       setTimeout(() => {
         const el = document.getElementById(`comment-${q.id}`);
@@ -131,6 +132,7 @@ const AudienceView = () => {
 
   const handleVote = async (id: string, direction: "up" | "down") => {
     if (isPaused) return;
+    setFollowCommentId(id);
     const current = voteState[id] ?? null;
     let delta: 1 | -1;
 

@@ -18,6 +18,7 @@ interface UseThrottledSortResult {
   isInteractingRef: React.MutableRefObject<boolean>;
   onBeforeReorder: (() => void) | null;
   containerRef: React.RefObject<HTMLDivElement>;
+  setFollowCommentId: (id: string | null) => void;
 }
 
 export function useThrottledSort(
@@ -32,6 +33,11 @@ export function useThrottledSort(
   const containerRef = useRef<HTMLDivElement>(null!);
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const pendingFlipRef = useRef(false);
+  const followCommentIdRef = useRef<string | null>(null);
+
+  const setFollowCommentId = useCallback((id: string | null) => {
+    followCommentIdRef.current = id;
+  }, []);
 
   // Track current filtered questions in a ref for the interval callback
   const filteredRef = useRef(filtered);
@@ -152,12 +158,20 @@ export function useThrottledSort(
         el.style.transform = "";
       });
 
-      // Clean up after animation
+      // Clean up after animation, then scroll to followed comment
       const cleanup = () => {
         animations.forEach(({ el }) => {
           el.style.transition = "";
           el.style.transform = "";
         });
+        // Scroll to followed comment after animation
+        const followId = followCommentIdRef.current;
+        if (followId) {
+          const target = container.querySelector(`[data-comment-id="${followId}"]`);
+          if (target) {
+            (target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
       };
       setTimeout(cleanup, 450);
     });
@@ -176,5 +190,6 @@ export function useThrottledSort(
     isInteractingRef,
     onBeforeReorder: null,
     containerRef,
+    setFollowCommentId,
   };
 }
