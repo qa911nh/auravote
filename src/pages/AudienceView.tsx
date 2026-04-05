@@ -132,6 +132,7 @@ const AudienceView = () => {
 
   const handleVote = async (id: string, direction: "up" | "down") => {
     if (isPaused) return;
+    setFollowCommentId(id);
     const current = voteState[id] ?? null;
     let delta: 1 | -1;
 
