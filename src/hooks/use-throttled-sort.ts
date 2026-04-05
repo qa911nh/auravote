@@ -33,6 +33,11 @@ export function useThrottledSort(
   const containerRef = useRef<HTMLDivElement>(null!);
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const pendingFlipRef = useRef(false);
+  const followCommentIdRef = useRef<string | null>(null);
+
+  const setFollowCommentId = useCallback((id: string | null) => {
+    followCommentIdRef.current = id;
+  }, []);
 
   // Track current filtered questions in a ref for the interval callback
   const filteredRef = useRef(filtered);
