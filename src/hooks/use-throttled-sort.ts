@@ -164,9 +164,10 @@ export function useThrottledSort(
           el.style.transition = "";
           el.style.transform = "";
         });
-        // Scroll to followed comment after animation
+        // Scroll to followed comment after animation, then clear it
         const followId = followCommentIdRef.current;
         if (followId) {
+          followCommentIdRef.current = null;
           const target = container.querySelector(`[data-comment-id="${followId}"]`);
           if (target) {
             (target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
