@@ -190,5 +190,8 @@ export function useThrottledSort(
     isInteractingRef,
     onBeforeReorder: null,
     containerRef,
+    setFollowCommentId,
+  };
+}
   };
 }
