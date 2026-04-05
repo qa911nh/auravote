@@ -18,6 +18,7 @@ interface UseThrottledSortResult {
   isInteractingRef: React.MutableRefObject<boolean>;
   onBeforeReorder: (() => void) | null;
   containerRef: React.RefObject<HTMLDivElement>;
+  setFollowCommentId: (id: string | null) => void;
 }
 
 export function useThrottledSort(
