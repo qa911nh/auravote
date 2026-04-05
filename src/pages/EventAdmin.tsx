@@ -72,7 +72,7 @@ const EventAdmin = () => {
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
-  const [presenting, setPresenting] = useState<{ type: "poll"; pollId: string } | { type: "comment"; question: Question } | null>(null);
+  const [presenting, setPresenting] = useState<{ mode: "poll" | "comment"; index: number } | null>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
 
