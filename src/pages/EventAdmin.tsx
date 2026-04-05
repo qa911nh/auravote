@@ -59,6 +59,8 @@ import {
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
 import FullscreenPresent from "@/components/FullscreenPresent";
+import type { PresentItem } from "@/components/FullscreenPresent";
+import { useMemo } from "react";
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
@@ -378,7 +380,16 @@ const EventAdmin = () => {
                               variant="ghost"
                               size="icon"
                               className="h-7 w-7"
-                              onClick={() => setPresenting({ type: "comment", question: q })}>
+                              onClick={() => {
+                                const sortedQs = questions.filter(qq => qq.is_approved && !qq.is_hidden).sort((a, b) => {
+                                  if (a.is_highlighted && !b.is_highlighted) return -1;
+                                  if (!a.is_highlighted && b.is_highlighted) return 1;
+                                  if (b.votes !== a.votes) return b.votes - a.votes;
+                                  return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+                                });
+                                const idx = sortedQs.findIndex(qq => qq.id === q.id);
+                                setPresenting({ mode: "comment", index: Math.max(0, idx) });
+                              }}>
                               <Video className="h-3.5 w-3.5" />
                             </Button>
                           </TooltipTrigger>
@@ -570,7 +581,10 @@ const EventAdmin = () => {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8"
-                                  onClick={() => setPresenting({ type: "poll", pollId: poll.id })}>
+                                  onClick={() => {
+                                    const idx = polls.findIndex(p => p.id === poll.id);
+                                    setPresenting({ mode: "poll", index: Math.max(0, idx) });
+                                  }}>
                                   <Video className="h-4 w-4" />
                                 </Button>
                               </TooltipTrigger>
@@ -742,12 +756,27 @@ const EventAdmin = () => {
         
       </main>
       {presenting && (() => {
-        if (presenting.type === "poll") {
-          const poll = polls.find(p => p.id === presenting.pollId);
-          if (!poll) return null;
-          return <FullscreenPresent item={{ type: "poll", poll, results: pollResults[poll.id] ?? {} }} onClose={() => setPresenting(null)} />;
+        let presentItems: PresentItem[];
+        if (presenting.mode === "poll") {
+          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {} }));
+        } else {
+          const sortedQs = questions.filter(q => q.is_approved && !q.is_hidden).sort((a, b) => {
+            if (a.is_highlighted && !b.is_highlighted) return -1;
+            if (!a.is_highlighted && b.is_highlighted) return 1;
+            if (b.votes !== a.votes) return b.votes - a.votes;
+            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+          });
+          presentItems = sortedQs.map(q => ({ type: "comment" as const, question: q }));
         }
-        return <FullscreenPresent item={presenting} onClose={() => setPresenting(null)} />;
+        if (presentItems.length === 0) return null;
+        return (
+          <FullscreenPresent
+            items={presentItems}
+            currentIndex={Math.min(presenting.index, presentItems.length - 1)}
+            onNavigate={(i) => setPresenting({ ...presenting, index: i })}
+            onClose={() => setPresenting(null)}
+          />
+        );
       })()}
     </div>);
 
