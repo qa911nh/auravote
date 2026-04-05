@@ -111,7 +111,8 @@ const AudienceView = () => {
       setQuestions((prev) => [q, ...prev]);
       setNewQuestion("");
       toast.success(event.moderation_enabled ? "Comment submitted for review" : "Comment posted!");
-      // Jump to and highlight new comment
+      // Jump to and highlight new comment; follow it on reorder
+      setFollowCommentId(q.id);
       setHighlightedCommentId(q.id);
       setTimeout(() => {
         const el = document.getElementById(`comment-${q.id}`);
