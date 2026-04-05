@@ -158,12 +158,20 @@ export function useThrottledSort(
         el.style.transform = "";
       });
 
-      // Clean up after animation
+      // Clean up after animation, then scroll to followed comment
       const cleanup = () => {
         animations.forEach(({ el }) => {
           el.style.transition = "";
           el.style.transform = "";
         });
+        // Scroll to followed comment after animation
+        const followId = followCommentIdRef.current;
+        if (followId) {
+          const target = container.querySelector(`[data-comment-id="${followId}"]`);
+          if (target) {
+            (target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
       };
       setTimeout(cleanup, 450);
     });
