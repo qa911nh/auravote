@@ -193,5 +193,3 @@ export function useThrottledSort(
     setFollowCommentId,
   };
 }
-  };
-}
