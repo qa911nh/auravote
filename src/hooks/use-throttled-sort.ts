@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useLayoutEffect } from "react";
 import type { Question } from "@/lib/types";
 
-const REORDER_INTERVAL = 10_000; // 10 seconds
+const REORDER_INTERVAL = 5_000; // 5 seconds
 const INTERACTION_DELAY = 5_000; // extra 5 seconds when user is interacting
 
 function sortQuestions(questions: Question[]): Question[] {

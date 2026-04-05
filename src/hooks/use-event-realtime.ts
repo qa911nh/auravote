@@ -58,7 +58,7 @@ export function useEventRealtime({
   useEffect(() => {
     if (!eventId) return;
 
-    const intervalId = setInterval(flushQuestionBuffer, 10000);
+    const intervalId = setInterval(flushQuestionBuffer, 5000);
 
     const channel = supabase
       .channel(`event-realtime-${eventId}`)
