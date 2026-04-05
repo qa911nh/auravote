@@ -60,7 +60,7 @@ import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
 import FullscreenPresent from "@/components/FullscreenPresent";
 import type { PresentItem } from "@/components/FullscreenPresent";
-import { useMemo } from "react";
+
 
 const EventAdmin = () => {
   const { isAdmin } = useAdmin();
