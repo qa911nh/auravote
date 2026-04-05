@@ -91,7 +91,7 @@ const AudienceView = () => {
   const isPaused = event?.status === "paused";
 
   // Throttled sort for active (non-answered) comments
-  const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef } =
+  const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef, setFollowCommentId } =
     useThrottledSort(questions, (q) => q.is_approved && !q.is_hidden && !q.is_answered);
 
   // Answered comments (not throttled, just sorted by date)
