@@ -172,7 +172,7 @@ const AudienceView = () => {
     }
   };
 
-  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+  const handleVotePoll = async (pollId: string, optionIndex: number, responseText?: string) => {
     const alreadyVoted = votedPolls[pollId];
     try {
       if (alreadyVoted === optionIndex) {
@@ -202,7 +202,7 @@ const AudienceView = () => {
             }
           }));
         }
-        await votePollDb(pollId, optionIndex, voterId);
+        await votePollDb(pollId, optionIndex, voterId, responseText);
         setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
         setPollResults((prev) => ({
           ...prev,
@@ -211,9 +211,38 @@ const AudienceView = () => {
             [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1
           }
         }));
+        // Track response text locally for star polls
+        if (responseText) {
+          setStarResponseTexts((prev) => ({
+            ...prev,
+            [pollId]: [...(prev[pollId] ?? []), responseText],
+          }));
+        }
       }
     } catch {
       toast.error("Failed to vote on poll");
+    }
+  };
+
+  const handleUnvoteStarPoll = async (pollId: string) => {
+    const alreadyVoted = votedPolls[pollId];
+    if (alreadyVoted === undefined) return;
+    try {
+      await unvotePollDb(pollId, voterId);
+      setVotedPollsState((prev) => {
+        const next = { ...prev };
+        delete next[pollId];
+        return next;
+      });
+      setPollResults((prev) => ({
+        ...prev,
+        [pollId]: {
+          ...prev[pollId],
+          [alreadyVoted]: Math.max(0, (prev[pollId]?.[alreadyVoted] ?? 1) - 1)
+        }
+      }));
+    } catch {
+      toast.error("Failed to remove vote");
     }
   };
 
