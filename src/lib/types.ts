@@ -41,6 +41,7 @@ export interface Poll {
   options: string[];
   is_active: boolean;
   created_at: string;
+  poll_type: "standard" | "stars";
 }
 
 export interface PollResponse {
