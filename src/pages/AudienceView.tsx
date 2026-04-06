@@ -73,6 +73,12 @@ const AudienceView = () => {
         })
       );
       setPollResults(resultsMap);
+      // Fetch star poll response texts
+      const starPollIds = ps.filter((p: Poll) => p.poll_type === "stars").map((p: Poll) => p.id);
+      if (starPollIds.length > 0) {
+        const texts = await getStarPollResponseTexts(starPollIds);
+        setStarResponseTexts(texts);
+      }
       setLoading(false);
     }).
     catch(() => {
