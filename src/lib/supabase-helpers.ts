@@ -266,6 +266,7 @@ export async function fetchPolls(eventId: string): Promise<Poll[]> {
   return (data ?? []).map((p: any) => ({
     ...p,
     options: p.options as string[],
+    poll_type: p.poll_type ?? "standard",
   }));
 }
 
@@ -273,14 +274,15 @@ export async function createPoll(p: {
   event_id: string;
   question: string;
   options: string[];
+  poll_type?: "standard" | "stars";
 }): Promise<Poll> {
   const { data, error } = await db
     .from("polls")
-    .insert({ ...p, options: p.options })
+    .insert({ ...p, options: p.options, poll_type: p.poll_type ?? "standard" })
     .select()
     .single();
   if (error) throw error;
-  return { ...data, options: data.options as string[] };
+  return { ...data, options: data.options as string[], poll_type: data.poll_type ?? "standard" };
 }
 
 export async function updatePollActive(id: string, is_active: boolean): Promise<void> {
