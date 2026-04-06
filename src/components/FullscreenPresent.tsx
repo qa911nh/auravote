@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback } from "react";
+import { Star } from "lucide-react";
 import type { Question, Poll } from "@/lib/types";
 
 export type PresentItem =
