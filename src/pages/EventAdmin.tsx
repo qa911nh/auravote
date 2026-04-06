@@ -55,11 +55,13 @@ import {
   deletePoll,
   blockCommentAuthor,
   updateEventTitle,
+  getStarPollResponseTexts,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
 import FullscreenPresent from "@/components/FullscreenPresent";
 import type { PresentItem } from "@/components/FullscreenPresent";
+import StarRatingPoll from "@/components/StarRatingPoll";
 
 
 const EventAdmin = () => {
