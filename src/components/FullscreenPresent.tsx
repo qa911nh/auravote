@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import type { Question, Poll } from "@/lib/types";
 
 export type PresentItem =
-  | { type: "poll"; poll: Poll; results: Record<number, number> }
+  | { type: "poll"; poll: Poll; results: Record<number, number>; responseTexts?: Record<string, string[]> }
   | { type: "comment"; question: Question };
 
 interface FullscreenPresentProps {
