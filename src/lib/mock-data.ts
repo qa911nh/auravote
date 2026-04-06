@@ -106,6 +106,7 @@ export const mockPolls: Poll[] = [
     question: "What day works best for the team offsite?",
     options: ["Monday", "Wednesday", "Friday"],
     is_active: true,
+    poll_type: "standard" as const,
     created_at: new Date(Date.now() - 1800000).toISOString(),
   },
   {
@@ -114,6 +115,7 @@ export const mockPolls: Poll[] = [
     question: "Preferred lunch option?",
     options: ["Pizza", "Sushi", "Tacos", "Salad"],
     is_active: false,
+    poll_type: "standard" as const,
     created_at: new Date(Date.now() - 3600000).toISOString(),
   },
 ];
