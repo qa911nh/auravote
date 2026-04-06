@@ -266,6 +266,7 @@ export async function fetchPolls(eventId: string): Promise<Poll[]> {
   return (data ?? []).map((p: any) => ({
     ...p,
     options: p.options as string[],
+    poll_type: p.poll_type ?? "standard",
   }));
 }
 
@@ -273,14 +274,15 @@ export async function createPoll(p: {
   event_id: string;
   question: string;
   options: string[];
+  poll_type?: "standard" | "stars";
 }): Promise<Poll> {
   const { data, error } = await db
     .from("polls")
-    .insert({ ...p, options: p.options })
+    .insert({ ...p, options: p.options, poll_type: p.poll_type ?? "standard" })
     .select()
     .single();
   if (error) throw error;
-  return { ...data, options: data.options as string[] };
+  return { ...data, options: data.options as string[], poll_type: data.poll_type ?? "standard" };
 }
 
 export async function updatePollActive(id: string, is_active: boolean): Promise<void> {
@@ -297,10 +299,10 @@ export async function deletePoll(id: string): Promise<void> {
 
 // ─── Poll Responses ───
 
-export async function votePoll(pollId: string, optionIndex: number, voterId: string): Promise<void> {
+export async function votePoll(pollId: string, optionIndex: number, voterId: string, responseText?: string): Promise<void> {
   const { error } = await db
     .from("poll_responses")
-    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId });
+    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId, response_text: responseText ?? null });
   if (error) throw error;
 }
 
@@ -336,4 +338,21 @@ export async function getPollResults(pollId: string): Promise<Record<number, num
     counts[d.option_index] = (counts[d.option_index] || 0) + 1;
   });
   return counts;
+}
+
+// ─── Star Poll Response Texts ───
+
+export async function getStarPollResponseTexts(pollIds: string[]): Promise<Record<string, string[]>> {
+  if (pollIds.length === 0) return {};
+  const { data } = await db
+    .from("poll_responses")
+    .select("poll_id, response_text")
+    .in("poll_id", pollIds)
+    .not("response_text", "is", null);
+  const result: Record<string, string[]> = {};
+  (data ?? []).forEach((d: any) => {
+    if (!result[d.poll_id]) result[d.poll_id] = [];
+    result[d.poll_id].push(d.response_text);
+  });
+  return result;
 }

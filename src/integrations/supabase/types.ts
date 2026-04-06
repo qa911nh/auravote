@@ -127,6 +127,7 @@ export type Database = {
           id: string
           is_active: boolean
           options: Json
+          poll_type: string
           question: string
         }
         Insert: {
@@ -135,6 +136,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           options?: Json
+          poll_type?: string
           question: string
         }
         Update: {
@@ -143,6 +145,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           options?: Json
+          poll_type?: string
           question?: string
         }
         Relationships: [

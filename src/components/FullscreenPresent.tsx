@@ -1,8 +1,9 @@
 import { useEffect, useRef, useCallback } from "react";
+import { Star } from "lucide-react";
 import type { Question, Poll } from "@/lib/types";
 
 export type PresentItem =
-  | { type: "poll"; poll: Poll; results: Record<number, number> }
+  | { type: "poll"; poll: Poll; results: Record<number, number>; responseTexts?: Record<string, string[]> }
   | { type: "comment"; question: Question };
 
 interface FullscreenPresentProps {
@@ -91,7 +92,58 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
         </button>
       )}
 
-      {item.type === "poll" && (
+      {item.type === "poll" && item.poll.poll_type === "stars" && (() => {
+        const results = item.results;
+        let totalVotes = 0;
+        let totalScore = 0;
+        for (let i = 0; i < 5; i++) {
+          const count = results[i] ?? 0;
+          totalVotes += count;
+          totalScore += count * (i + 1);
+        }
+        const avgScore = totalVotes > 0 ? totalScore / totalVotes : 0;
+        const avgPct = totalVotes > 0 ? Math.round((avgScore / 5) * 100) : 0;
+        const responseTexts = item.responseTexts?.[item.poll.id] ?? [];
+        const oneStarA = responseTexts.filter((r) => r === "1:A").length;
+        const oneStarTotal = results[0] ?? 0;
+        const fiveStarA = responseTexts.filter((r) => r === "5:A").length;
+        const fiveStarTotal = results[4] ?? 0;
+
+        return (
+          <div className="w-full max-w-3xl px-8 text-center">
+            <h2 className="text-4xl font-bold mb-10">{item.poll.question}</h2>
+            <div className="flex items-center justify-center gap-3 mb-6">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-16 w-16 ${
+                    star <= Math.round(avgScore)
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-muted-foreground"
+                  }`}
+                />
+              ))}
+            </div>
+            {totalVotes > 0 && (
+              <>
+                <p className="text-3xl font-bold">{avgScore.toFixed(1)}/5 stars <span className="text-muted-foreground ml-3">{avgPct}%</span></p>
+                <p className="mt-4 text-lg text-muted-foreground">{totalVotes} vote{totalVotes !== 1 ? "s" : ""}</p>
+                {!item.poll.is_active && (
+                  <div className="mt-6 space-y-2 text-base text-muted-foreground">
+                    {oneStarTotal > 0 && (
+                      <p>{Math.round((oneStarA / oneStarTotal) * 100)}% of 1-star voters wished they could score 0</p>
+                    )}
+                    {fiveStarTotal > 0 && (
+                      <p>{Math.round((fiveStarA / fiveStarTotal) * 100)}% of 5-star voters wished they could score 6</p>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        );
+      })()}
+      {item.type === "poll" && item.poll.poll_type !== "stars" && (
         <div className="w-full max-w-3xl px-8">
           <h2 className="text-4xl font-bold mb-10 text-center">{item.poll.question}</h2>
           <div className="space-y-4">

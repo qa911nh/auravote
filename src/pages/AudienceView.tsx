@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
 import { Check } from "lucide-react";
+import StarRatingPoll from "@/components/StarRatingPoll";
 import {
   fetchEventBySlug,
   fetchQuestions,
@@ -25,7 +26,8 @@ import {
   getVotedPolls,
   getPollResults,
   voteQuestion,
-  submitCommentViaEdge } from
+  submitCommentViaEdge,
+  getStarPollResponseTexts } from
 "@/lib/supabase-helpers";
 
 const AudienceView = () => {
@@ -41,7 +43,7 @@ const AudienceView = () => {
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
-
+  const [starResponseTexts, setStarResponseTexts] = useState<Record<string, string[]>>({});
   const voterId = getVoterId();
 
   useEffect(() => {
@@ -71,6 +73,12 @@ const AudienceView = () => {
         })
       );
       setPollResults(resultsMap);
+      // Fetch star poll response texts
+      const starPollIds = ps.filter((p: Poll) => p.poll_type === "stars").map((p: Poll) => p.id);
+      if (starPollIds.length > 0) {
+        const texts = await getStarPollResponseTexts(starPollIds);
+        setStarResponseTexts(texts);
+      }
       setLoading(false);
     }).
     catch(() => {
@@ -164,7 +172,7 @@ const AudienceView = () => {
     }
   };
 
-  const handleVotePoll = async (pollId: string, optionIndex: number) => {
+  const handleVotePoll = async (pollId: string, optionIndex: number, responseText?: string) => {
     const alreadyVoted = votedPolls[pollId];
     try {
       if (alreadyVoted === optionIndex) {
@@ -194,7 +202,7 @@ const AudienceView = () => {
             }
           }));
         }
-        await votePollDb(pollId, optionIndex, voterId);
+        await votePollDb(pollId, optionIndex, voterId, responseText);
         setVotedPollsState((prev) => ({ ...prev, [pollId]: optionIndex }));
         setPollResults((prev) => ({
           ...prev,
@@ -203,9 +211,38 @@ const AudienceView = () => {
             [optionIndex]: (prev[pollId]?.[optionIndex] ?? 0) + 1
           }
         }));
+        // Track response text locally for star polls
+        if (responseText) {
+          setStarResponseTexts((prev) => ({
+            ...prev,
+            [pollId]: [...(prev[pollId] ?? []), responseText],
+          }));
+        }
       }
     } catch {
       toast.error("Failed to vote on poll");
+    }
+  };
+
+  const handleUnvoteStarPoll = async (pollId: string) => {
+    const alreadyVoted = votedPolls[pollId];
+    if (alreadyVoted === undefined) return;
+    try {
+      await unvotePollDb(pollId, voterId);
+      setVotedPollsState((prev) => {
+        const next = { ...prev };
+        delete next[pollId];
+        return next;
+      });
+      setPollResults((prev) => ({
+        ...prev,
+        [pollId]: {
+          ...prev[pollId],
+          [alreadyVoted]: Math.max(0, (prev[pollId]?.[alreadyVoted] ?? 1) - 1)
+        }
+      }));
+    } catch {
+      toast.error("Failed to remove vote");
     }
   };
 
@@ -406,6 +443,40 @@ const AudienceView = () => {
                 const results = pollResults[poll.id] ?? {};
                 const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
                 const hasVoted = votedPolls[poll.id] !== undefined;
+
+                // Star rating poll
+                if (poll.poll_type === "stars") {
+                  const currentRating = hasVoted ? (votedPolls[poll.id] + 1) : null;
+                  return (
+                    <Card key={poll.id} className={isClosed ? "opacity-75" : ""}>
+                      <CardContent className="p-4">
+                        <div className="mb-3 flex items-center justify-between">
+                          <p className="font-medium">{poll.question}</p>
+                          {!poll.is_active ?
+                          <Badge variant="secondary">Closed</Badge> :
+                          !hasVoted ?
+                          <Badge variant="default">Open</Badge> :
+                          null}
+                        </div>
+                        <StarRatingPoll
+                          poll={poll}
+                          isPaused={isPaused}
+                          currentRating={currentRating}
+                          currentResponse={null}
+                          results={results}
+                          responseTexts={starResponseTexts}
+                          isClosed={isClosed}
+                          isAdmin={false}
+                          onVote={(rating, responseText) => {
+                            const rt = responseText ? `${rating}:${responseText}` : undefined;
+                            handleVotePoll(poll.id, rating - 1, rt);
+                          }}
+                          onUnvote={() => handleUnvoteStarPoll(poll.id)}
+                        />
+                      </CardContent>
+                    </Card>
+                  );
+                }
 
                 return (
                   <Card key={poll.id} className={isClosed ? "opacity-75" : ""}>

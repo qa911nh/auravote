@@ -55,11 +55,13 @@ import {
   deletePoll,
   blockCommentAuthor,
   updateEventTitle,
+  getStarPollResponseTexts,
 } from "@/lib/supabase-helpers";
 import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { getVoterId } from "@/lib/mock-data";
 import FullscreenPresent from "@/components/FullscreenPresent";
 import type { PresentItem } from "@/components/FullscreenPresent";
+import StarRatingPoll from "@/components/StarRatingPoll";
 
 
 const EventAdmin = () => {
@@ -77,6 +79,7 @@ const EventAdmin = () => {
   const [presenting, setPresenting] = useState<{ mode: "poll" | "comment"; index: number } | null>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
+  const [starResponseTexts, setStarResponseTexts] = useState<Record<string, string[]>>({});
 
   const voterId = getVoterId();
 
@@ -101,6 +104,12 @@ const EventAdmin = () => {
         ]);
         setPollResults(resultsMap);
         setVotedPollsState(vp);
+        // Fetch star poll response texts
+        const starPollIds = ps.filter((p) => p.poll_type === "stars").map((p) => p.id);
+        if (starPollIds.length > 0) {
+          const texts = await getStarPollResponseTexts(starPollIds);
+          setStarResponseTexts(texts);
+        }
       })
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
@@ -676,48 +685,81 @@ const EventAdmin = () => {
                           </Badge>
                         )}
                       </div>
-                      <div className="space-y-2">
-                        {poll.options.map((option, i) => {
-                          const voted = votedPolls[poll.id] === i;
-                          const count = results[i] ?? 0;
-                          const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-                          return (
-                            <button
-                              key={i}
-                              disabled={!poll.is_active}
-                              onClick={() => handleVotePoll(poll.id, i)}
-                              className={`relative flex w-full items-center gap-2 rounded-md border p-2 text-sm text-left overflow-hidden transition-colors ${
-                                voted
-                                  ? "border-primary bg-accent text-accent-foreground font-medium"
-                                  : "hover:bg-secondary disabled:opacity-60"
-                              }`}
-                            >
-                              {showResults && (
-                                <div
-                                  className="absolute inset-0 bg-primary/10 transition-all duration-300"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              )}
-                              <span className="relative flex items-center gap-2">
-                                {voted && <Check className="h-4 w-4 text-primary shrink-0" />}
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
-                                  {String.fromCharCode(65 + i)}
-                                </span>
-                              </span>
-                              <span className="relative flex-1">{option}</span>
-                              {showResults && (
-                                <span className="relative text-xs font-semibold text-muted-foreground ml-2">
-                                  {count} ({pct}%)
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {totalVotes > 0 && (
-                        <p className="mt-2 text-xs text-muted-foreground text-left">
-                          {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
-                        </p>
+                      {poll.poll_type === "stars" ? (
+                        <StarRatingPoll
+                          poll={poll}
+                          isPaused={false}
+                          currentRating={hasVoted ? (votedPolls[poll.id] + 1) : null}
+                          currentResponse={null}
+                          results={results}
+                          responseTexts={starResponseTexts}
+                          isClosed={!poll.is_active}
+                          isAdmin={isAdmin}
+                          onVote={(rating, responseText) => {
+                            const rt = responseText ? `${rating}:${responseText}` : undefined;
+                            handleVotePoll(poll.id, rating - 1);
+                          }}
+                          onUnvote={async () => {
+                            const alreadyVoted = votedPolls[poll.id];
+                            if (alreadyVoted === undefined) return;
+                            try {
+                              await unvotePollDb(poll.id, voterId);
+                              setVotedPollsState((prev) => { const next = { ...prev }; delete next[poll.id]; return next; });
+                              setPollResults((prev) => ({
+                                ...prev,
+                                [poll.id]: { ...prev[poll.id], [alreadyVoted]: Math.max(0, (prev[poll.id]?.[alreadyVoted] ?? 1) - 1) },
+                              }));
+                            } catch {
+                              toast.error("Failed to remove vote");
+                            }
+                          }}
+                        />
+                      ) : (
+                        <>
+                          <div className="space-y-2">
+                            {poll.options.map((option, i) => {
+                              const voted = votedPolls[poll.id] === i;
+                              const count = results[i] ?? 0;
+                              const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                              return (
+                                <button
+                                  key={i}
+                                  disabled={!poll.is_active}
+                                  onClick={() => handleVotePoll(poll.id, i)}
+                                  className={`relative flex w-full items-center gap-2 rounded-md border p-2 text-sm text-left overflow-hidden transition-colors ${
+                                    voted
+                                      ? "border-primary bg-accent text-accent-foreground font-medium"
+                                      : "hover:bg-secondary disabled:opacity-60"
+                                  }`}
+                                >
+                                  {showResults && (
+                                    <div
+                                      className="absolute inset-0 bg-primary/10 transition-all duration-300"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  )}
+                                  <span className="relative flex items-center gap-2">
+                                    {voted && <Check className="h-4 w-4 text-primary shrink-0" />}
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
+                                      {String.fromCharCode(65 + i)}
+                                    </span>
+                                  </span>
+                                  <span className="relative flex-1">{option}</span>
+                                  {showResults && (
+                                    <span className="relative text-xs font-semibold text-muted-foreground ml-2">
+                                      {count} ({pct}%)
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {totalVotes > 0 && (
+                            <p className="mt-2 text-xs text-muted-foreground text-left">
+                              {totalVotes} vote{totalVotes !== 1 ? "s" : ""}
+                            </p>
+                          )}
+                        </>
                       )}
                     </CardContent>
                   </Card>
@@ -758,7 +800,7 @@ const EventAdmin = () => {
       {presenting && (() => {
         let presentItems: PresentItem[];
         if (presenting.mode === "poll") {
-          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {} }));
+          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {}, responseTexts: starResponseTexts }));
         } else {
           const sortedQs = questions.filter(q => q.is_approved && !q.is_hidden).sort((a, b) => {
             if (a.is_highlighted && !b.is_highlighted) return -1;
