@@ -104,6 +104,12 @@ const EventAdmin = () => {
         ]);
         setPollResults(resultsMap);
         setVotedPollsState(vp);
+        // Fetch star poll response texts
+        const starPollIds = ps.filter((p) => p.poll_type === "stars").map((p) => p.id);
+        if (starPollIds.length > 0) {
+          const texts = await getStarPollResponseTexts(starPollIds);
+          setStarResponseTexts(texts);
+        }
       })
       .catch(() => toast.error("Failed to load event"))
       .finally(() => setLoading(false));
