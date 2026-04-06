@@ -299,10 +299,10 @@ export async function deletePoll(id: string): Promise<void> {
 
 // ─── Poll Responses ───
 
-export async function votePoll(pollId: string, optionIndex: number, voterId: string): Promise<void> {
+export async function votePoll(pollId: string, optionIndex: number, voterId: string, responseText?: string): Promise<void> {
   const { error } = await db
     .from("poll_responses")
-    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId });
+    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId, response_text: responseText ?? null });
   if (error) throw error;
 }
 
