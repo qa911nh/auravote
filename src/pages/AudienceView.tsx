@@ -43,7 +43,7 @@ const AudienceView = () => {
   const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
-
+  const [starResponseTexts, setStarResponseTexts] = useState<Record<string, string[]>>({});
   const voterId = getVoterId();
 
   useEffect(() => {
