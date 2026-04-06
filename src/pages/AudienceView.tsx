@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { getVoterId } from "@/lib/mock-data";
 import type { Event, Question, Poll } from "@/lib/types";
 import { Check } from "lucide-react";
+import StarRatingPoll from "@/components/StarRatingPoll";
 import {
   fetchEventBySlug,
   fetchQuestions,
@@ -25,7 +26,8 @@ import {
   getVotedPolls,
   getPollResults,
   voteQuestion,
-  submitCommentViaEdge } from
+  submitCommentViaEdge,
+  getStarPollResponseTexts } from
 "@/lib/supabase-helpers";
 
 const AudienceView = () => {
