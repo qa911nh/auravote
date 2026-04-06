@@ -444,6 +444,40 @@ const AudienceView = () => {
                 const totalVotes = Object.values(results).reduce((sum, c) => sum + c, 0);
                 const hasVoted = votedPolls[poll.id] !== undefined;
 
+                // Star rating poll
+                if (poll.poll_type === "stars") {
+                  const currentRating = hasVoted ? (votedPolls[poll.id] + 1) : null;
+                  return (
+                    <Card key={poll.id} className={isClosed ? "opacity-75" : ""}>
+                      <CardContent className="p-4">
+                        <div className="mb-3 flex items-center justify-between">
+                          <p className="font-medium">{poll.question}</p>
+                          {!poll.is_active ?
+                          <Badge variant="secondary">Closed</Badge> :
+                          !hasVoted ?
+                          <Badge variant="default">Open</Badge> :
+                          null}
+                        </div>
+                        <StarRatingPoll
+                          poll={poll}
+                          isPaused={isPaused}
+                          currentRating={currentRating}
+                          currentResponse={null}
+                          results={results}
+                          responseTexts={starResponseTexts}
+                          isClosed={isClosed}
+                          isAdmin={false}
+                          onVote={(rating, responseText) => {
+                            const rt = responseText ? `${rating}:${responseText}` : undefined;
+                            handleVotePoll(poll.id, rating - 1, rt);
+                          }}
+                          onUnvote={() => handleUnvoteStarPoll(poll.id)}
+                        />
+                      </CardContent>
+                    </Card>
+                  );
+                }
+
                 return (
                   <Card key={poll.id} className={isClosed ? "opacity-75" : ""}>
                     <CardContent className="p-4">
