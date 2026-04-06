@@ -79,6 +79,7 @@ const EventAdmin = () => {
   const [presenting, setPresenting] = useState<{ mode: "poll" | "comment"; index: number } | null>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
+  const [starResponseTexts, setStarResponseTexts] = useState<Record<string, string[]>>({});
 
   const voterId = getVoterId();
 
