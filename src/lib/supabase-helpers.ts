@@ -339,3 +339,20 @@ export async function getPollResults(pollId: string): Promise<Record<number, num
   });
   return counts;
 }
+
+// ─── Star Poll Response Texts ───
+
+export async function getStarPollResponseTexts(pollIds: string[]): Promise<Record<string, string[]>> {
+  if (pollIds.length === 0) return {};
+  const { data } = await db
+    .from("poll_responses")
+    .select("poll_id, response_text")
+    .in("poll_id", pollIds)
+    .not("response_text", "is", null);
+  const result: Record<string, string[]> = {};
+  (data ?? []).forEach((d: any) => {
+    if (!result[d.poll_id]) result[d.poll_id] = [];
+    result[d.poll_id].push(d.response_text);
+  });
+  return result;
+}
