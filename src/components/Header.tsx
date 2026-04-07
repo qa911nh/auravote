@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Zap, LogOut, LayoutDashboard } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
+import { getCurrentPassword } from "@/contexts/AdminContext";
 import AdminLoginDialog from "@/components/AdminLoginDialog";
 
 const Header = () => {
