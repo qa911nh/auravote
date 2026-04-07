@@ -1,7 +1,18 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 
-const ADMIN_PASSWORD = "admin123";
+const DEFAULT_PASSWORD = "admin123";
 const STORAGE_KEY = "auravote_admin";
+const PASSWORD_KEY = "auravote_admin_password";
+
+const getAdminPassword = () => localStorage.getItem(PASSWORD_KEY) || DEFAULT_PASSWORD;
+export const setAdminPassword = (pw: string) => {
+  if (pw.trim()) {
+    localStorage.setItem(PASSWORD_KEY, pw.trim());
+  } else {
+    localStorage.removeItem(PASSWORD_KEY);
+  }
+};
+export const getCurrentPassword = () => getAdminPassword();
 
 interface AdminContextType {
   isAdmin: boolean;
@@ -17,7 +28,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   });
 
   const login = useCallback((password: string) => {
-    if (password === ADMIN_PASSWORD) {
+    if (password === getAdminPassword()) {
       setIsAdmin(true);
       sessionStorage.setItem(STORAGE_KEY, "true");
       return true;
