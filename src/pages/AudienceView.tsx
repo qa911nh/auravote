@@ -40,7 +40,13 @@ const AudienceView = () => {
   const [name, setName] = useState("");
   const [votedQuestions, setVotedQuestions] = useState<Set<string>>(new Set());
   const [votedPolls, setVotedPollsState] = useState<Record<string, number>>({});
-  const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>({});
+  const [voteState, setVoteState] = useState<Record<string, "up" | "down" | null>>(() => {
+    if (!slug) return {};
+    try {
+      const stored = localStorage.getItem(`auravote_vote_state_${slug}`);
+      return stored ? JSON.parse(stored) : {};
+    } catch { return {}; }
+  });
   const [pollResults, setPollResults] = useState<Record<string, Record<number, number>>>({});
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
   const [starResponseTexts, setStarResponseTexts] = useState<Record<string, string[]>>({});
