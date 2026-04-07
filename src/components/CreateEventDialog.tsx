@@ -16,7 +16,6 @@ import type { Event } from "@/lib/types";
 import { createEvent, toggleFeaturedEvent } from "@/lib/supabase-helpers";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { setAdminPassword, getCurrentPassword } from "@/contexts/AdminContext";
 
 interface CreateEventDialogProps {
   open: boolean;
@@ -30,7 +29,6 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isFeatured, setIsFeatured] = useState(true);
-  const [adminPw, setAdminPw] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,13 +82,9 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
         await toggleFeaturedEvent(newEvent.id, true);
         newEvent.is_featured = true;
       }
-      if (adminPw.trim()) {
-        setAdminPassword(adminPw.trim());
-      }
       onCreated(newEvent);
       setTitle("");
       setIsFeatured(true);
-      setAdminPw("");
       removeImage();
       onOpenChange(false);
     } catch {
@@ -105,7 +99,9 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Create New Event</DialogTitle>
-          <DialogDescription className="sr-only">Create a new event</DialogDescription>
+          <DialogDescription>
+            Set up a live Q&A and polling session for your audience.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
@@ -153,20 +149,6 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
                 <span className="text-sm font-medium">Click to upload image</span>
               </button>
             )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="admin-pw">Admin Password</Label>
-            <Input
-              id="admin-pw"
-              type="password"
-              placeholder={`Leave blank to keep current`}
-              value={adminPw}
-              onChange={(e) => setAdminPw(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              Current: {getCurrentPassword() === "admin123" ? "default (admin123)" : "custom"}
-            </p>
           </div>
 
           <div className="flex items-center justify-between">

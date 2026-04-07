@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Zap, LogOut, LayoutDashboard } from "lucide-react";
 import { useAdmin } from "@/contexts/AdminContext";
-import { getCurrentPassword } from "@/contexts/AdminContext";
 import AdminLoginDialog from "@/components/AdminLoginDialog";
 
 const Header = () => {
@@ -41,7 +40,7 @@ const Header = () => {
           <nav className="flex items-center gap-2">
             {isAdmin ? (
               <>
-                {location.pathname !== "/dashboard" && getCurrentPassword() === "admin123" && (
+                {location.pathname !== "/dashboard" && (
                   <Button variant="secondary" size="icon" className="h-7 w-7" asChild>
                     <Link to="/dashboard">
                       <LayoutDashboard className="h-3.5 w-3.5" />
