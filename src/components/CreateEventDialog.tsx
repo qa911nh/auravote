@@ -105,9 +105,7 @@ const CreateEventDialog = ({ open, onOpenChange, onCreated }: CreateEventDialogP
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Create New Event</DialogTitle>
-          <DialogDescription>
-            Set up a live Q&A and polling session for your audience.
-          </DialogDescription>
+          <DialogDescription className="sr-only">Create a new event</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
