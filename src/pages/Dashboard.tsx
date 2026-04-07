@@ -24,7 +24,7 @@ const Dashboard = () => {
     finally(() => setLoading(false));
   }, []);
 
-  if (!isAdmin) {
+  if (!isAdmin || getCurrentPassword() !== "admin123") {
     return <Navigate to="/" replace />;
   }
 
