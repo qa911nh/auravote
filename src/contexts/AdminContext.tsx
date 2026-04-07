@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 
+
 const DEFAULT_PASSWORD = "admin123";
 const STORAGE_KEY = "auravote_admin";
 const PASSWORD_KEY = "auravote_admin_password";
