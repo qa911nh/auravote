@@ -59,18 +59,6 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Nav indicator */}
-      {items.length > 1 && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-          {items.map((_, i) => (
-            <button
-              key={i}
-              onClick={(e) => { e.stopPropagation(); onNavigate(i); }}
-              className={`h-2 rounded-full transition-all ${i === currentIndex ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"}`}
-            />
-          ))}
-        </div>
-      )}
 
       {/* Left arrow */}
       {currentIndex > 0 && (
