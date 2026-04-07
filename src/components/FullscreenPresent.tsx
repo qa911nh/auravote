@@ -145,14 +145,14 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
       })()}
       {item.type === "poll" && item.poll.poll_type !== "stars" && (
         <div className="w-full max-w-3xl px-8">
-          <h2 className="text-4xl font-bold mb-10 text-center">{item.poll.question}</h2>
+          <h2 className="font-bold mb-10 text-center text-3xl">{item.poll.question}</h2>
           <div className="space-y-4">
             {item.poll.options.map((option, i) => {
               const count = item.results[i] ?? 0;
               const total = Object.values(item.results).reduce((s, c) => s + c, 0);
               const pct = total > 0 ? Math.round((count / total) * 100) : 0;
               return (
-                <div key={i} className="relative rounded-lg border p-5 text-lg overflow-hidden">
+                <div key={i} className="relative border p-5 text-lg overflow-hidden py-[12px] px-[20px] rounded-lg shadow-none">
                   <div
                     className="absolute inset-0 bg-primary/10 transition-all duration-300"
                     style={{ width: `${pct}%` }}
