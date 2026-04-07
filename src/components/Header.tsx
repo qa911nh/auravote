@@ -41,7 +41,7 @@ const Header = () => {
           <nav className="flex items-center gap-2">
             {isAdmin ? (
               <>
-                {location.pathname !== "/dashboard" && (
+                {location.pathname !== "/dashboard" && getCurrentPassword() === "admin123" && (
                   <Button variant="secondary" size="icon" className="h-7 w-7" asChild>
                     <Link to="/dashboard">
                       <LayoutDashboard className="h-3.5 w-3.5" />
