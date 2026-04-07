@@ -52,6 +52,14 @@ const AudienceView = () => {
   const [starResponseTexts, setStarResponseTexts] = useState<Record<string, string[]>>({});
   const voterId = getVoterId();
 
+  // Persist vote state to localStorage
+  useEffect(() => {
+    if (!slug) return;
+    try {
+      localStorage.setItem(`auravote_vote_state_${slug}`, JSON.stringify(voteState));
+    } catch { /* ignore */ }
+  }, [voteState, slug]);
+
   useEffect(() => {
     if (!slug) return;
     fetchEventBySlug(slug).
