@@ -1,6 +1,5 @@
 import { useEffect, useRef, useCallback } from "react";
 import { Star } from "lucide-react";
-import PartialStar from "@/components/PartialStar";
 import type { Question, Poll } from "@/lib/types";
 
 export type PresentItem =
@@ -83,10 +82,17 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
           <div className="w-full max-w-3xl px-8 text-center">
             <h2 className="text-4xl font-bold mb-10">{item.poll.question}</h2>
             <div className="flex items-center justify-center gap-3 mb-6">
-              {[1, 2, 3, 4, 5].map((star) => {
-                const fillAmount = Math.max(0, Math.min(1, avgScore - (star - 1)));
-                return <PartialStar key={star} fill={fillAmount} size="h-16 w-16" />;
-              })}
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-16 w-16 ${
+                    star <= Math.round(avgScore)
+                      ? "fill-yellow-400"
+                      : ""
+                  }`}
+                  style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                />
+              ))}
             </div>
             {totalVotes > 0 && (
               <>

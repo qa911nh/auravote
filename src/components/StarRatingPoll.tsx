@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
-import PartialStar from "@/components/PartialStar";
 import {
   Dialog,
   DialogContent,
@@ -114,15 +113,6 @@ const StarRatingPoll = ({
             </button>
           ))}
         </div>
-
-        {showResults && totalVotes > 0 && (
-          <div className="flex items-center justify-center gap-1 my-2">
-            {[1, 2, 3, 4, 5].map((star) => {
-              const fillAmount = Math.max(0, Math.min(1, avgScore - (star - 1)));
-              return <PartialStar key={star} fill={fillAmount} size="h-6 w-6" />;
-            })}
-          </div>
-        )}
 
         {showResults && totalVotes > 0 && (
           <div className="flex items-center justify-center gap-3 text-sm">
