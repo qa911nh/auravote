@@ -92,6 +92,7 @@ const StarRatingPoll = ({
     <>
       <div>
         <div className="flex items-center justify-center gap-1 my-3">
+          <span className="text-sm text-muted-foreground mr-1">Your vote:</span>
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
@@ -107,6 +108,7 @@ const StarRatingPoll = ({
                     ? "fill-yellow-400 text-yellow-400"
                     : "text-muted-foreground"
                 }`}
+                style={{ stroke: star <= displayStar ? '#9ca3af' : undefined, strokeWidth: star <= displayStar ? 1 : undefined }}
               />
             </button>
           ))}
@@ -114,6 +116,7 @@ const StarRatingPoll = ({
 
         {showResults && totalVotes > 0 && (
           <div className="flex items-center justify-center gap-3 text-sm">
+            <span className="text-muted-foreground">Total:</span>
             <span className="font-semibold">
               {avgScore.toFixed(1)}/5 stars
             </span>
