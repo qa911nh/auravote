@@ -92,26 +92,47 @@ const StarRatingPoll = ({
     <>
       <div>
         <div className="flex items-center justify-center gap-1 my-3">
-          <span className="text-sm text-muted-foreground mr-1">Your vote:</span>
-          {[1, 2, 3, 4, 5].map((star) => (
-            <button
-              key={star}
-              disabled={isPaused || isClosed}
-              onClick={() => handleStarClick(star)}
-              onMouseEnter={() => setHoverStar(star)}
-              onMouseLeave={() => setHoverStar(null)}
-              className="p-1 transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:hover:scale-100"
-            >
-              <Star
-                className={`h-8 w-8 transition-colors ${
-                  star <= displayStar
-                    ? "fill-yellow-400 text-yellow-400"
-                    : "text-muted-foreground"
-                }`}
-                style={{ stroke: star <= displayStar ? '#9ca3af' : undefined, strokeWidth: star <= displayStar ? 1 : undefined }}
-              />
-            </button>
-          ))}
+          {!isClosed && (
+            <span className="text-sm text-muted-foreground mr-1">Your vote:</span>
+          )}
+          {[1, 2, 3, 4, 5].map((star) => {
+            if (isClosed) {
+              // Show fractional stars based on average
+              const fillPct = Math.max(0, Math.min(1, avgScore - (star - 1)));
+              return (
+                <div key={star} className="relative p-1 h-10 w-10">
+                  <Star className="h-8 w-8 text-muted-foreground absolute inset-0 m-1" />
+                  {fillPct > 0 && (
+                    <div className="absolute inset-0 m-1 overflow-hidden" style={{ width: `${fillPct * 32}px` }}>
+                      <Star
+                        className="h-8 w-8 fill-yellow-400 text-yellow-400"
+                        style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            }
+            return (
+              <button
+                key={star}
+                disabled={isPaused}
+                onClick={() => handleStarClick(star)}
+                onMouseEnter={() => setHoverStar(star)}
+                onMouseLeave={() => setHoverStar(null)}
+                className="p-1 transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:hover:scale-100"
+              >
+                <Star
+                  className={`h-8 w-8 transition-colors ${
+                    star <= displayStar
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-muted-foreground"
+                  }`}
+                  style={{ stroke: star <= displayStar ? '#9ca3af' : undefined, strokeWidth: star <= displayStar ? 1 : undefined }}
+                />
+              </button>
+            );
+          })}
         </div>
 
         {showResults && totalVotes > 0 && (
