@@ -1,4 +1,7 @@
+import { useMemo } from "react";
 import { Star } from "lucide-react";
+
+let counter = 0;
 
 interface PartialStarProps {
   fill: number; // 0 to 1
@@ -7,7 +10,7 @@ interface PartialStarProps {
 
 const PartialStar = ({ fill, size = "h-8 w-8" }: PartialStarProps) => {
   const clampedFill = Math.max(0, Math.min(1, fill));
-  const id = `star-grad-${Math.random().toString(36).slice(2, 9)}`;
+  const id = useMemo(() => `star-grad-${++counter}`, []);
 
   if (clampedFill <= 0) {
     return <Star className={size} style={{ stroke: '#9ca3af', strokeWidth: 1 }} />;
