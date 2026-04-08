@@ -90,6 +90,7 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
                       ? "fill-yellow-400 text-yellow-400"
                       : "text-muted-foreground"
                   }`}
+                  style={{ stroke: star <= Math.round(avgScore) ? '#9ca3af' : undefined, strokeWidth: star <= Math.round(avgScore) ? 1 : undefined }}
                 />
               ))}
             </div>
