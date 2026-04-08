@@ -87,10 +87,10 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
                   key={star}
                   className={`h-16 w-16 ${
                     star <= Math.round(avgScore)
-                      ? "fill-yellow-400"
-                      : ""
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-muted-foreground"
                   }`}
-                  style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                  style={{ stroke: star <= Math.round(avgScore) ? '#9ca3af' : undefined, strokeWidth: star <= Math.round(avgScore) ? 1 : undefined }}
                 />
               ))}
             </div>

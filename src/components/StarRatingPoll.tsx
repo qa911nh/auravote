@@ -105,10 +105,10 @@ const StarRatingPoll = ({
               <Star
                 className={`h-8 w-8 transition-colors ${
                   star <= displayStar
-                    ? "fill-yellow-400"
-                    : ""
+                    ? "fill-yellow-400 text-yellow-400"
+                    : "text-muted-foreground"
                 }`}
-                style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                style={{ stroke: star <= displayStar ? '#9ca3af' : undefined, strokeWidth: star <= displayStar ? 1 : undefined }}
               />
             </button>
           ))}
