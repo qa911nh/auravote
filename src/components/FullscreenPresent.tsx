@@ -165,7 +165,7 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
       )}
       {item.type === "comment" && (
         <div className="w-full max-w-3xl px-8 text-center">
-          <p className="text-4xl font-bold leading-snug mb-6">{item.question.text}</p>
+          <p className="font-bold leading-snug mb-6 text-3xl">{item.question.text}</p>
           <p className="text-xl text-muted-foreground">
             — {item.question.author_name ?? "Anonymous"}
           </p>
