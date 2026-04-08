@@ -82,17 +82,22 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
           <div className="w-full max-w-3xl px-8 text-center">
             <h2 className="text-4xl font-bold mb-10">{item.poll.question}</h2>
             <div className="flex items-center justify-center gap-3 mb-6">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  className={`h-16 w-16 ${
-                    star <= Math.round(avgScore)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-muted-foreground"
-                  }`}
-                  style={{ stroke: star <= Math.round(avgScore) ? '#9ca3af' : undefined, strokeWidth: star <= Math.round(avgScore) ? 1 : undefined }}
-                />
-              ))}
+              {[1, 2, 3, 4, 5].map((star) => {
+                const fillPct = Math.max(0, Math.min(1, avgScore - (star - 1)));
+                return (
+                  <div key={star} className="relative h-16 w-16">
+                    <Star className="h-16 w-16 text-muted-foreground absolute inset-0" />
+                    {fillPct > 0 && (
+                      <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillPct * 64}px` }}>
+                        <Star
+                          className="h-16 w-16 fill-yellow-400 text-yellow-400"
+                          style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             {totalVotes > 0 && (
               <>
