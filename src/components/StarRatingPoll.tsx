@@ -103,7 +103,7 @@ const StarRatingPoll = ({
               className="p-1 transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
               <Star
-                className={`h-8 w-8 transition-colors border-0 ${
+                className={`h-8 w-8 transition-colors ${
                   star <= displayStar
                     ? "fill-yellow-400"
                     : ""
