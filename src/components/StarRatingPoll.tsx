@@ -14,13 +14,11 @@ import type { Poll } from "@/lib/types";
 interface StarRatingPollProps {
   poll: Poll;
   isPaused: boolean;
-  currentRating: number | null; // 1-5 or null
-  currentResponse: string | null; // "A" or "B" or null
-  results: Record<number, number>; // option_index (0-4) -> count
-  responseTexts: Record<string, string[]>; // poll_id -> response_text[]
+  currentRating: number | null;
+  results: Record<number, number>;
   isClosed: boolean;
   isAdmin: boolean;
-  onVote: (rating: number, responseText?: string) => void;
+  onVote: (rating: number) => void;
   onUnvote: () => void;
 }
 
@@ -28,17 +26,13 @@ const StarRatingPoll = ({
   poll,
   isPaused,
   currentRating,
-  currentResponse,
   results,
-  responseTexts,
   isClosed,
   isAdmin,
   onVote,
   onUnvote,
 }: StarRatingPollProps) => {
-  const [boundaryDialog, setBoundaryDialog] = useState<1 | 5 | null>(null);
   const [hoverStar, setHoverStar] = useState<number | null>(null);
-
   // Compute average
   let totalVotes = 0;
   let totalScore = 0;
@@ -54,27 +48,13 @@ const StarRatingPoll = ({
 
   const handleStarClick = (star: number) => {
     if (isPaused || isClosed) return;
-
-    // If clicking same rating, unvote
     if (currentRating === star) {
       onUnvote();
       return;
     }
-
-    // Boundary questions
-    if (star === 1 || star === 5) {
-      setBoundaryDialog(star);
-      return;
-    }
-
     onVote(star);
   };
 
-  const handleBoundaryChoice = (choice: "A" | "B") => {
-    if (!boundaryDialog) return;
-    onVote(boundaryDialog, choice);
-    setBoundaryDialog(null);
-  };
 
   const displayStar = hoverStar ?? currentRating ?? 0;
 
