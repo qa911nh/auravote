@@ -422,14 +422,11 @@ const AudienceView = () => {
                           poll={poll}
                           isPaused={isPaused}
                           currentRating={currentRating}
-                          currentResponse={null}
                           results={results}
-                          responseTexts={starResponseTexts}
                           isClosed={isClosed}
                           isAdmin={false}
-                          onVote={(rating, responseText) => {
-                            const rt = responseText ? `${rating}:${responseText}` : undefined;
-                            handleVotePoll(poll.id, rating - 1, rt);
+                          onVote={(rating) => {
+                            handleVotePoll(poll.id, rating - 1);
                           }}
                           onUnvote={() => handleUnvoteStarPoll(poll.id)}
                         />
