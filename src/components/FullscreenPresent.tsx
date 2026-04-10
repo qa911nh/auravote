@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import type { Question, Poll } from "@/lib/types";
 
 export type PresentItem =
-  | { type: "poll"; poll: Poll; results: Record<number, number>; responseTexts?: Record<string, string[]> }
+  | { type: "poll"; poll: Poll; results: Record<number, number> }
   | { type: "comment"; question: Question };
 
 interface FullscreenPresentProps {
@@ -72,11 +72,6 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
         }
         const avgScore = totalVotes > 0 ? totalScore / totalVotes : 0;
         const avgPct = totalVotes > 0 ? Math.round((avgScore / 5) * 100) : 0;
-        const responseTexts = item.responseTexts?.[item.poll.id] ?? [];
-        const oneStarA = responseTexts.filter((r) => r === "1:A").length;
-        const oneStarTotal = results[0] ?? 0;
-        const fiveStarA = responseTexts.filter((r) => r === "5:A").length;
-        const fiveStarTotal = results[4] ?? 0;
 
         return (
           <div className="w-full max-w-3xl px-8 text-center">
@@ -103,16 +98,6 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
               <>
                 <p className="text-3xl font-bold">{avgScore.toFixed(1)}/5 stars <span className="text-muted-foreground ml-3">{avgPct}%</span></p>
                 <p className="mt-4 text-lg text-muted-foreground">{totalVotes} vote{totalVotes !== 1 ? "s" : ""}</p>
-                {!item.poll.is_active && (
-                  <div className="mt-6 space-y-2 text-base text-muted-foreground">
-                    {oneStarTotal > 0 && (
-                      <p>{Math.round((oneStarA / oneStarTotal) * 100)}% of 1-star voters wished they could score 0</p>
-                    )}
-                    {fiveStarTotal > 0 && (
-                      <p>{Math.round((fiveStarA / fiveStarTotal) * 100)}% of 5-star voters wished they could score 6</p>
-                    )}
-                  </div>
-                )}
               </>
             )}
           </div>
