@@ -364,21 +364,16 @@ const EventAdmin = () => {
             <p className="text-center text-sm text-muted-foreground py-8">No questions yet</p>
             }
             {(() => {
-              const active = questions.filter((q) => !q.is_answered);
-              const answered = questions.filter((q) => q.is_answered);
-              const sortedActive = [...active].sort((a, b) => {
+              const sortedActive = [...questions].sort((a, b) => {
                 if (a.is_highlighted && !b.is_highlighted) return -1;
                 if (!a.is_highlighted && b.is_highlighted) return 1;
                 if (b.votes !== a.votes) return b.votes - a.votes;
                 return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
               });
-              const sortedAnswered = [...answered].sort(
-                (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-              );
               const renderCard = (q: Question) => (
             <Card
               key={q.id}
-              className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""} ${q.is_answered ? "opacity-75" : ""}`}>
+              className={`transition-colors ${q.is_highlighted ? "border-primary/50 bg-accent" : ""}`}>
               
                   <CardContent className="p-4">
                     {isAdmin && (
@@ -415,18 +410,6 @@ const EventAdmin = () => {
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>Highlight</TooltipContent>
-                        </Tooltip>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7"
-                              onClick={() => handleUpdateQuestion(q.id, { is_answered: !q.is_answered })}>
-                              <Check className={`h-3.5 w-3.5 ${q.is_answered ? "text-status-live" : ""}`} />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Mark as answered</TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -539,16 +522,6 @@ const EventAdmin = () => {
               return (
                 <>
                   {sortedActive.map(renderCard)}
-                  {sortedAnswered.length > 0 && (
-                    <>
-                      <div className="flex items-center gap-3 py-2">
-                        <Separator className="flex-1" />
-                        <span className="text-xs font-medium text-muted-foreground">Answered</span>
-                        <Separator className="flex-1" />
-                      </div>
-                      {sortedAnswered.map(renderCard)}
-                    </>
-                  )}
                 </>
               );
             })()}

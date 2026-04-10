@@ -112,14 +112,9 @@ const AudienceView = () => {
 
   const isPaused = event?.status === "paused";
 
-  // Throttled sort for active (non-answered) comments
+  // Throttled sort for active comments
   const { sortedQuestions: throttledActive, isInteractingRef, containerRef: activeContainerRef, setFollowCommentId } =
-    useThrottledSort(questions, (q) => q.is_approved && !q.is_hidden && !q.is_answered);
-
-  // Answered comments (not throttled, just sorted by date)
-  const answeredQuestions = questions
-    .filter((q) => q.is_approved && !q.is_hidden && q.is_answered)
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    useThrottledSort(questions, (q) => q.is_approved && !q.is_hidden);
 
   const handleSubmitQuestion = async () => {
     if (!newQuestion.trim() || !event) return;
@@ -392,55 +387,6 @@ const AudienceView = () => {
               ))}
             </div>
 
-            {answeredQuestions.length > 0 && (
-              <>
-                <div className="flex items-center gap-3 py-2">
-                  <Separator className="flex-1" />
-                  <span className="text-xs font-medium text-muted-foreground">Answered</span>
-                  <Separator className="flex-1" />
-                </div>
-                {answeredQuestions.map((q) => (
-                  <Card
-                    key={q.id}
-                    id={`comment-${q.id}`}
-                    className="opacity-75">
-                    <CardContent className="flex items-start gap-4 px-4 py-2">
-                      <div className="flex flex-col items-center gap-1 pt-0.5">
-                        <button
-                          onClick={() => handleVote(q.id, "up")}
-                          disabled={isPaused}
-                          className={`transition-colors ${
-                            isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
-                            voteState[q.id] === "up" ? "text-green-500" :
-                            "text-muted-foreground hover:text-primary"
-                          }`}>
-                          <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
-                        </button>
-                        <span className="text-sm font-semibold">{q.votes}</span>
-                        <button
-                          onClick={() => handleVote(q.id, "down")}
-                          disabled={isPaused}
-                          className={`transition-colors ${
-                            isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
-                            voteState[q.id] === "down" ? "text-destructive" :
-                            "text-muted-foreground hover:text-destructive"
-                          }`}>
-                          <ThumbsDown className={`h-4 w-4 ${voteState[q.id] === "down" ? "fill-destructive" : ""}`} />
-                        </button>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm">{q.text}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {q.author_name ?? "Anonymous"} ·{" "}
-                          {new Date(q.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          <Badge variant="secondary" className="ml-2 text-[10px]">Answered</Badge>
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </>
-            )}
           </TabsContent>
 
           <TabsContent value="polls" className="mt-2 space-y-4">
