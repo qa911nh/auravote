@@ -771,7 +771,7 @@ const EventAdmin = () => {
       {presenting && (() => {
         let presentItems: PresentItem[];
         if (presenting.mode === "poll") {
-          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {}, responseTexts: starResponseTexts }));
+          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {} }));
         } else {
           const sortedQs = questions.filter(q => q.is_approved && !q.is_hidden).sort((a, b) => {
             if (a.is_highlighted && !b.is_highlighted) return -1;
