@@ -92,7 +92,7 @@ const StarRatingPoll = ({
     <>
       <div>
         <div className="flex items-center justify-center gap-1 my-3">
-          {!isClosed && (
+          {!isClosed && currentRating !== null && (
             <span className="text-sm text-muted-foreground mr-1">Your vote:</span>
           )}
           {[1, 2, 3, 4, 5].map((star) => {
