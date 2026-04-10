@@ -663,13 +663,11 @@ const EventAdmin = () => {
                           poll={poll}
                           isPaused={false}
                           currentRating={hasVoted ? (votedPolls[poll.id] + 1) : null}
-                          currentResponse={null}
                           results={results}
-                          responseTexts={starResponseTexts}
+
                           isClosed={!poll.is_active}
                           isAdmin={isAdmin}
-                          onVote={(rating, responseText) => {
-                            const rt = responseText ? `${rating}:${responseText}` : undefined;
+                          onVote={(rating) => {
                             handleVotePoll(poll.id, rating - 1);
                           }}
                           onUnvote={async () => {
