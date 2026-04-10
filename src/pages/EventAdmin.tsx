@@ -663,13 +663,11 @@ const EventAdmin = () => {
                           poll={poll}
                           isPaused={false}
                           currentRating={hasVoted ? (votedPolls[poll.id] + 1) : null}
-                          currentResponse={null}
                           results={results}
-                          responseTexts={starResponseTexts}
+
                           isClosed={!poll.is_active}
                           isAdmin={isAdmin}
-                          onVote={(rating, responseText) => {
-                            const rt = responseText ? `${rating}:${responseText}` : undefined;
+                          onVote={(rating) => {
                             handleVotePoll(poll.id, rating - 1);
                           }}
                           onUnvote={async () => {
@@ -773,7 +771,7 @@ const EventAdmin = () => {
       {presenting && (() => {
         let presentItems: PresentItem[];
         if (presenting.mode === "poll") {
-          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {}, responseTexts: starResponseTexts }));
+          presentItems = polls.map(p => ({ type: "poll" as const, poll: p, results: pollResults[p.id] ?? {} }));
         } else {
           const sortedQs = questions.filter(q => q.is_approved && !q.is_hidden).sort((a, b) => {
             if (a.is_highlighted && !b.is_highlighted) return -1;
