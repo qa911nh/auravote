@@ -85,8 +85,8 @@ const FullscreenPresent = ({ items, currentIndex, onNavigate, onClose }: Fullscr
                     {fillPct > 0 && (
                       <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillPct * 64}px` }}>
                         <Star
-                          className="h-16 w-16 fill-yellow-400 text-yellow-400"
-                          style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                          className="h-16 w-16 fill-rating text-rating"
+                          style={{ stroke: "hsl(var(--rating-outline))", strokeWidth: 1 }}
                         />
                       </div>
                     )}

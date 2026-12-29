@@ -47,6 +47,12 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        "header-foreground": "hsl(var(--header-foreground))",
+        rating: {
+          DEFAULT: "hsl(var(--rating))",
+          foreground: "hsl(var(--rating-foreground))",
+          outline: "hsl(var(--rating-outline))",
+        },
         status: {
           live: "hsl(var(--status-live))",
           "live-foreground": "hsl(var(--status-live-foreground))",

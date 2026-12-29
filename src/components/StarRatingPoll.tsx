@@ -66,8 +66,8 @@ const StarRatingPoll = ({
                   {fillPct > 0 && (
                     <div className="absolute inset-0 m-1 overflow-hidden" style={{ width: `${fillPct * 32}px` }}>
                       <Star
-                        className="h-8 w-8 fill-yellow-400 text-yellow-400"
-                        style={{ stroke: '#9ca3af', strokeWidth: 1 }}
+                        className="h-8 w-8 fill-rating text-rating"
+                        style={{ stroke: "hsl(var(--rating-outline))", strokeWidth: 1 }}
                       />
                     </div>
                   )}
@@ -86,10 +86,10 @@ const StarRatingPoll = ({
                 <Star
                   className={`h-8 w-8 transition-colors ${
                     star <= displayStar
-                      ? "fill-yellow-400 text-yellow-400"
+                      ? "fill-rating text-rating"
                       : "text-muted-foreground"
                   }`}
-                  style={{ stroke: star <= displayStar ? '#9ca3af' : undefined, strokeWidth: star <= displayStar ? 1 : undefined }}
+                  style={{ stroke: star <= displayStar ? "hsl(var(--rating-outline))" : undefined, strokeWidth: star <= displayStar ? 1 : undefined }}
                 />
               </button>
             );

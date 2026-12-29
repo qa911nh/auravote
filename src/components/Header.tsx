@@ -28,11 +28,11 @@ const Header = () => {
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b border-primary-foreground/10 px-6 py-3"
+        className="sticky top-0 z-50 border-b border-header-foreground/10 px-6 py-3"
         style={{ background: "var(--gradient-header)" }}
       >
         <div className="mx-auto flex max-w-4xl items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-primary-foreground">
+          <Link to="/" className="flex items-center gap-2 text-header-foreground">
             <Zap className="h-6 w-6" />
             <span className="text-xl font-bold tracking-tight">AuraVote</span>
           </Link>

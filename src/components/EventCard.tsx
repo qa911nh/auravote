@@ -35,7 +35,7 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
               event.status === "live"
                 ? "bg-status-live text-status-live-foreground"
                 : event.status === "paused"
-                ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400"
+                ? "bg-rating/20 text-rating-foreground"
                 : "bg-status-ended text-status-ended-foreground"
             }
           >
@@ -49,8 +49,8 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
                   size="icon"
                   className={`h-6 w-6 transition-opacity ${
                     event.is_featured
-                      ? "text-yellow-500"
-                      : "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-yellow-500"
+                      ? "text-rating-foreground"
+                      : "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rating-foreground"
                   }`}
                   onClick={(e) => {
                     e.preventDefault();
@@ -58,7 +58,7 @@ const EventCard = ({ event, onDelete, onFeature }: EventCardProps) => {
                     onFeature(event.id);
                   }}
                 >
-                  <Sparkles className={`h-3.5 w-3.5 ${event.is_featured ? "fill-yellow-500" : ""}`} />
+                  <Sparkles className={`h-3.5 w-3.5 ${event.is_featured ? "fill-rating" : ""}`} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{event.is_featured ? "Featured" : "Set as featured"}</TooltipContent>

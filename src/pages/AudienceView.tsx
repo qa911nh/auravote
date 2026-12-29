@@ -356,10 +356,10 @@ const AudienceView = () => {
                         onMouseLeave={() => { isInteractingRef.current = false; }}
                         className={`transition-colors ${
                           isPaused ? "opacity-50 cursor-not-allowed text-muted-foreground" :
-                          voteState[q.id] === "up" ? "text-green-500" :
+                          voteState[q.id] === "up" ? "text-primary" :
                           "text-muted-foreground hover:text-primary"
                         }`}>
-                        <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
+                        <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-primary" : ""}`} />
                       </button>
                       <span className="text-sm font-semibold">{q.votes}</span>
                       <button
@@ -460,19 +460,19 @@ const AudienceView = () => {
                               onClick={() => handleVotePoll(poll.id, i)}
                               className={`relative flex w-full items-center gap-2 rounded-md border p-3 text-sm transition-colors text-left overflow-hidden ${
                               voted ?
-                              "border-green-500 bg-white dark:bg-background text-foreground font-medium" :
+                              "border-primary bg-card text-foreground font-medium" :
                               "hover:bg-secondary disabled:opacity-60"}`
                               }>
                               
                               {showResults &&
                               <div
-                                className={`absolute inset-0 transition-all duration-300 ${voted ? "bg-green-500/10" : "bg-primary/10"}`}
+                                className={`absolute inset-0 transition-all duration-300 ${voted ? "bg-primary/10" : "bg-primary/10"}`}
                                 style={{ width: `${pct}%` }} />
 
                               }
                               <span className="relative flex items-center gap-2">
                                 {voted &&
-                                <Check className="h-5 w-5 text-green-500 shrink-0" strokeWidth={3} />
+                                <Check className="h-5 w-5 text-primary shrink-0" strokeWidth={3} />
                                 }
                                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-accent-foreground">
                                   {String.fromCharCode(65 + i)}

@@ -489,10 +489,10 @@ const EventAdmin = () => {
                           onClick={() => handleVote(q.id, "up")}
                           className={`transition-colors ${
                             voteState[q.id] === "up"
-                              ? "text-green-500"
+                              ? "text-primary"
                               : "text-muted-foreground hover:text-primary"
                           }`}>
-                          <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-green-500" : ""}`} />
+                          <ThumbsUp className={`h-4 w-4 ${voteState[q.id] === "up" ? "fill-primary" : ""}`} />
                         </button>
                         <span className="text-sm font-semibold">{q.votes}</span>
                         <button
