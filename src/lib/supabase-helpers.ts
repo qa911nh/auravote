@@ -1,8 +1,18 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Event, Question, Poll, PollResponse } from "./types";
+import type { Event, Question, Poll } from "./types";
+import { getAdminPassword, requireAdminPassword } from "./admin-session";
 
-// Cast to any to work around generated types not yet reflecting new tables
+// Cast to any to work around generated types not yet reflecting new tables and functions
 const db = supabase as any;
+
+async function adminRpc<T>(name: string, params: Record<string, unknown>): Promise<T> {
+  const { data, error } = await db.rpc(name, {
+    admin_password: requireAdminPassword(),
+    ...params,
+  });
+  if (error) throw error;
+  return data as T;
+}
 
 // ─── Events ───
 
@@ -53,55 +63,38 @@ export async function createEvent(event: {
 }): Promise<Event> {
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   const slug = generateSlug();
-  const { data, error } = await db
-    .from("events")
-    .insert({ ...event, code, slug })
-    .select()
-    .single();
-  if (error) throw error;
+  const data = await adminRpc<Event>("admin_create_event", {
+    event_title: event.title,
+    event_code: code,
+    event_slug: slug,
+    event_pin: event.pin,
+    event_moderation_enabled: event.moderation_enabled,
+    event_image_url: event.image_url ?? null,
+    event_is_featured: false,
+  });
   return mapEvent(data);
 }
 
 export async function updateEventStatus(id: string, status: Event["status"]): Promise<void> {
-  const { error } = await db.from("events").update({ status }).eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_update_event", {
+    target_event_id: id,
+    new_status: status,
+    new_title: null,
+    new_is_featured: null,
+  });
 }
 
 export async function updateEventTitle(id: string, title: string): Promise<void> {
-  const { error } = await db.from("events").update({ title }).eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_update_event", {
+    target_event_id: id,
+    new_status: null,
+    new_title: title,
+    new_is_featured: null,
+  });
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  const { data: polls, error: pollsErr } = await db.from("polls").select("id").eq("event_id", id);
-  if (pollsErr) throw pollsErr;
-
-  const pollIds = (polls ?? []).map((p: { id: string }) => p.id);
-  if (pollIds.length > 0) {
-    const { error: deletePollResponsesErr } = await db.from("poll_responses").delete().in("poll_id", pollIds);
-    if (deletePollResponsesErr) throw deletePollResponsesErr;
-  }
-
-  const { error: deletePollsErr } = await db.from("polls").delete().eq("event_id", id);
-  if (deletePollsErr) throw deletePollsErr;
-
-  const { data: questions, error: questionsErr } = await db.from("questions").select("id").eq("event_id", id);
-  if (questionsErr) throw questionsErr;
-
-  const questionIds = (questions ?? []).map((q: { id: string }) => q.id);
-  if (questionIds.length > 0) {
-    const { error: deleteQuestionVotesErr } = await db
-      .from("question_votes")
-      .delete()
-      .in("question_id", questionIds);
-    if (deleteQuestionVotesErr) throw deleteQuestionVotesErr;
-  }
-
-  const { error: deleteQuestionsErr } = await db.from("questions").delete().eq("event_id", id);
-  if (deleteQuestionsErr) throw deleteQuestionsErr;
-
-  const { error } = await db.from("events").delete().eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_delete_event", { target_event_id: id });
 }
 
 function generateSlug(): string {
@@ -130,8 +123,12 @@ function mapEvent(row: any): Event {
 }
 
 export async function toggleFeaturedEvent(id: string, featured: boolean): Promise<void> {
-  const { error } = await db.from("events").update({ is_featured: featured }).eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_update_event", {
+    target_event_id: id,
+    new_status: null,
+    new_title: null,
+    new_is_featured: featured,
+  });
 }
 
 export async function fetchFeaturedEvents(): Promise<Event[]> {
@@ -147,6 +144,16 @@ export async function fetchFeaturedEvents(): Promise<Event[]> {
 // ─── Questions ───
 
 export async function fetchQuestions(eventId: string): Promise<Question[]> {
+  const adminPassword = getAdminPassword();
+  if (adminPassword) {
+    const { data, error } = await db.rpc("admin_get_questions", {
+      admin_password: adminPassword,
+      target_event_id: eventId,
+    });
+    if (error) throw error;
+    return data ?? [];
+  }
+
   const { data, error } = await db
     .from("questions")
     .select("*")
@@ -162,8 +169,12 @@ export async function createQuestion(q: {
   author_name: string | null;
   is_approved: boolean;
 }): Promise<Question> {
-  const { data, error } = await db.from("questions").insert(q).select().single();
-  if (error) throw error;
+  const data = await adminRpc<Question>("admin_create_question", {
+    target_event_id: q.event_id,
+    question_text: q.text,
+    question_author_name: q.author_name,
+    question_is_approved: q.is_approved,
+  });
   return data;
 }
 
@@ -171,24 +182,27 @@ export async function updateQuestion(
   id: string,
   updates: Partial<Pick<Question, "is_answered" | "is_highlighted" | "is_hidden" | "is_approved" | "votes">>
 ): Promise<void> {
-  const { error } = await db.from("questions").update(updates).eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_update_question", {
+    target_question_id: id,
+    new_is_answered: updates.is_answered ?? null,
+    new_is_highlighted: updates.is_highlighted ?? null,
+    new_is_hidden: updates.is_hidden ?? null,
+    new_is_approved: updates.is_approved ?? null,
+    new_votes: updates.votes ?? null,
+  });
 }
 
 export async function voteQuestion(id: string, delta: 1 | -1): Promise<number> {
-  const { data: q, error: fetchErr } = await db.from("questions").select("votes").eq("id", id).single();
-  if (fetchErr) throw fetchErr;
-  const newVotes = (q.votes ?? 0) + delta;
-  const { error } = await db.from("questions").update({ votes: newVotes }).eq("id", id);
+  const { data, error } = await db.rpc("vote_question", {
+    target_question_id: id,
+    vote_delta: delta,
+  });
   if (error) throw error;
-  return newVotes;
+  return data as number;
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
-  // Delete votes first due to FK constraint
-  await db.from("question_votes").delete().eq("question_id", id);
-  const { error } = await db.from("questions").delete().eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_delete_question", { target_question_id: id });
 }
 
 // ─── IP Blocking ───
@@ -212,7 +226,7 @@ export async function submitCommentViaEdge(params: {
   });
   // Edge function returns 403 for blocked users - supabase client treats non-2xx as error
   if (error) {
-    // Try to parse the error context for "blocked" 
+    // Try to parse the error context for "blocked"
     const errStr = typeof error === "object" && error?.context ? await error.context.text?.() : String(error);
     if (errStr?.includes("blocked")) throw new Error("blocked");
     throw error;
@@ -225,33 +239,21 @@ export async function submitCommentViaEdge(params: {
 // ─── Question Votes ───
 
 export async function toggleQuestionVote(questionId: string, voterId: string): Promise<boolean> {
-  const { data: existing } = await db
-    .from("question_votes")
-    .select("id")
-    .eq("question_id", questionId)
-    .eq("voter_id", voterId)
-    .maybeSingle();
-
-  if (existing) {
-    await db.from("question_votes").delete().eq("id", existing.id);
-    const { data: q } = await db.from("questions").select("votes").eq("id", questionId).single();
-    if (q) await db.from("questions").update({ votes: Math.max(0, q.votes - 1) }).eq("id", questionId);
-    return false;
-  } else {
-    await db.from("question_votes").insert({ question_id: questionId, voter_id: voterId });
-    const { data: q } = await db.from("questions").select("votes").eq("id", questionId).single();
-    if (q) await db.from("questions").update({ votes: q.votes + 1 }).eq("id", questionId);
-    return true;
-  }
+  const { data, error } = await db.rpc("toggle_question_vote", {
+    target_question_id: questionId,
+    target_voter_id: voterId,
+  });
+  if (error) throw error;
+  return data as boolean;
 }
 
 export async function getVotedQuestionIds(eventId: string, voterId: string): Promise<Set<string>> {
-  const { data } = await db
-    .from("question_votes")
-    .select("question_id, questions!inner(event_id)")
-    .eq("voter_id", voterId)
-    .eq("questions.event_id", eventId);
-  return new Set((data ?? []).map((d: any) => d.question_id));
+  const { data, error } = await db.rpc("get_voted_question_ids", {
+    target_event_id: eventId,
+    target_voter_id: voterId,
+  });
+  if (error) throw error;
+  return new Set(data ?? []);
 }
 
 // ─── Polls ───
@@ -276,51 +278,52 @@ export async function createPoll(p: {
   options: string[];
   poll_type?: "standard" | "stars";
 }): Promise<Poll> {
-  const { data, error } = await db
-    .from("polls")
-    .insert({ ...p, options: p.options, poll_type: p.poll_type ?? "standard" })
-    .select()
-    .single();
-  if (error) throw error;
+  const data = await adminRpc<any>("admin_create_poll", {
+    target_event_id: p.event_id,
+    poll_question: p.question,
+    poll_options: p.options,
+    poll_kind: p.poll_type ?? "standard",
+  });
   return { ...data, options: data.options as string[], poll_type: data.poll_type ?? "standard" };
 }
 
 export async function updatePollActive(id: string, is_active: boolean): Promise<void> {
-  const { error } = await db.from("polls").update({ is_active }).eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_update_poll_active", {
+    target_poll_id: id,
+    new_is_active: is_active,
+  });
 }
 
 export async function deletePoll(id: string): Promise<void> {
-  const { error: respErr } = await db.from("poll_responses").delete().eq("poll_id", id);
-  if (respErr) throw respErr;
-  const { error } = await db.from("polls").delete().eq("id", id);
-  if (error) throw error;
+  await adminRpc<void>("admin_delete_poll", { target_poll_id: id });
 }
 
 // ─── Poll Responses ───
 
 export async function votePoll(pollId: string, optionIndex: number, voterId: string, responseText?: string): Promise<void> {
-  const { error } = await db
-    .from("poll_responses")
-    .insert({ poll_id: pollId, option_index: optionIndex, voter_id: voterId, response_text: responseText ?? null });
+  const { error } = await db.rpc("vote_poll", {
+    target_poll_id: pollId,
+    target_option_index: optionIndex,
+    target_voter_id: voterId,
+    new_response_text: responseText ?? null,
+  });
   if (error) throw error;
 }
 
 export async function unvotePoll(pollId: string, voterId: string): Promise<void> {
-  const { error } = await db
-    .from("poll_responses")
-    .delete()
-    .eq("poll_id", pollId)
-    .eq("voter_id", voterId);
+  const { error } = await db.rpc("unvote_poll", {
+    target_poll_id: pollId,
+    target_voter_id: voterId,
+  });
   if (error) throw error;
 }
 
 export async function getVotedPolls(eventId: string, voterId: string): Promise<Record<string, number>> {
-  const { data } = await db
-    .from("poll_responses")
-    .select("poll_id, option_index, polls!inner(event_id)")
-    .eq("voter_id", voterId)
-    .eq("polls.event_id", eventId);
+  const { data, error } = await db.rpc("get_voted_polls", {
+    target_event_id: eventId,
+    target_voter_id: voterId,
+  });
+  if (error) throw error;
   const result: Record<string, number> = {};
   (data ?? []).forEach((d: any) => {
     result[d.poll_id] = d.option_index;
@@ -329,13 +332,11 @@ export async function getVotedPolls(eventId: string, voterId: string): Promise<R
 }
 
 export async function getPollResults(pollId: string): Promise<Record<number, number>> {
-  const { data } = await db
-    .from("poll_responses")
-    .select("option_index")
-    .eq("poll_id", pollId);
+  const { data, error } = await db.rpc("get_poll_results", { target_poll_id: pollId });
+  if (error) throw error;
   const counts: Record<number, number> = {};
   (data ?? []).forEach((d: any) => {
-    counts[d.option_index] = (counts[d.option_index] || 0) + 1;
+    counts[d.option_index] = Number(d.vote_count);
   });
   return counts;
 }
@@ -344,11 +345,8 @@ export async function getPollResults(pollId: string): Promise<Record<number, num
 
 export async function getStarPollResponseTexts(pollIds: string[]): Promise<Record<string, string[]>> {
   if (pollIds.length === 0) return {};
-  const { data } = await db
-    .from("poll_responses")
-    .select("poll_id, response_text")
-    .in("poll_id", pollIds)
-    .not("response_text", "is", null);
+  const { data, error } = await db.rpc("get_star_poll_response_texts", { target_poll_ids: pollIds });
+  if (error) throw error;
   const result: Record<string, string[]> = {};
   (data ?? []).forEach((d: any) => {
     if (!result[d.poll_id]) result[d.poll_id] = [];

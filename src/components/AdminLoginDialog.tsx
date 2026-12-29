@@ -25,8 +25,8 @@ const AdminLoginDialog = ({ open, onOpenChange }: AdminLoginDialogProps) => {
 
   const navigate = useNavigate();
 
-  const handleLogin = () => {
-    if (login(password)) {
+  const handleLogin = async () => {
+    if (await login(password)) {
       toast.success("Logged in as Admin");
       setPassword("");
       onOpenChange(false);

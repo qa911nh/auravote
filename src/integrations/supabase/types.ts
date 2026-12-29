@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_credentials: {
+        Row: {
+          created_at: string
+          id: boolean
+          password_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: boolean
+          password_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          password_hash?: string
+        }
+        Relationships: []
+      }
       blocked_ips: {
         Row: {
           created_at: string
@@ -248,7 +267,203 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_create_event: {
+        Args: {
+          admin_password: string
+          event_code: string
+          event_image_url: string
+          event_is_featured: boolean
+          event_moderation_enabled: boolean
+          event_pin: string
+          event_slug: string
+          event_title: string
+        }
+        Returns: {
+          code: string
+          created_at: string
+          created_by: string
+          id: string
+          image_url: string | null
+          is_featured: boolean
+          moderation_enabled: boolean
+          pin: string | null
+          slug: string
+          status: string
+          title: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_create_poll: {
+        Args: {
+          admin_password: string
+          poll_kind: string
+          poll_options: Json
+          poll_question: string
+          target_event_id: string
+        }
+        Returns: {
+          created_at: string
+          event_id: string
+          id: string
+          is_active: boolean
+          options: NonNullable<Json>
+          poll_type: string
+          question: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "polls"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_create_question: {
+        Args: {
+          admin_password: string
+          question_author_name: string
+          question_is_approved: boolean
+          question_text: string
+          target_event_id: string
+        }
+        Returns: {
+          author_name: string | null
+          created_at: string
+          event_id: string
+          id: string
+          ip_address: string | null
+          is_answered: boolean
+          is_approved: boolean
+          is_hidden: boolean
+          is_highlighted: boolean
+          text: string
+          votes: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "questions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_delete_event: {
+        Args: { admin_password: string; target_event_id: string }
+        Returns: undefined
+      }
+      admin_delete_poll: {
+        Args: { admin_password: string; target_poll_id: string }
+        Returns: undefined
+      }
+      admin_delete_question: {
+        Args: { admin_password: string; target_question_id: string }
+        Returns: undefined
+      }
+      admin_get_questions: {
+        Args: { admin_password: string; target_event_id: string }
+        Returns: {
+          author_name: string | null
+          created_at: string
+          event_id: string
+          id: string
+          ip_address: string | null
+          is_answered: boolean
+          is_approved: boolean
+          is_hidden: boolean
+          is_highlighted: boolean
+          text: string
+          votes: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "questions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      admin_update_event: {
+        Args: {
+          admin_password: string
+          new_is_featured: boolean
+          new_status: string
+          new_title: string
+          target_event_id: string
+        }
+        Returns: undefined
+      }
+      admin_update_poll_active: {
+        Args: {
+          admin_password: string
+          new_is_active: boolean
+          target_poll_id: string
+        }
+        Returns: undefined
+      }
+      admin_update_question: {
+        Args: {
+          admin_password: string
+          new_is_answered: boolean
+          new_is_approved: boolean
+          new_is_hidden: boolean
+          new_is_highlighted: boolean
+          new_votes: number
+          target_question_id: string
+        }
+        Returns: undefined
+      }
+      get_poll_results: {
+        Args: { target_poll_id: string }
+        Returns: {
+          option_index: number
+          vote_count: number
+        }[]
+      }
+      get_star_poll_response_texts: {
+        Args: { target_poll_ids: string[] }
+        Returns: {
+          poll_id: string
+          response_text: string
+        }[]
+      }
+      get_voted_polls: {
+        Args: { target_event_id: string; target_voter_id: string }
+        Returns: {
+          option_index: number
+          poll_id: string
+        }[]
+      }
+      get_voted_question_ids: {
+        Args: { target_event_id: string; target_voter_id: string }
+        Returns: string[]
+      }
+      toggle_question_vote: {
+        Args: { target_question_id: string; target_voter_id: string }
+        Returns: boolean
+      }
+      unvote_poll: {
+        Args: { target_poll_id: string; target_voter_id: string }
+        Returns: undefined
+      }
+      verify_admin_password: {
+        Args: { candidate_password: string }
+        Returns: boolean
+      }
+      vote_poll: {
+        Args: {
+          new_response_text: string
+          target_option_index: number
+          target_poll_id: string
+          target_voter_id: string
+        }
+        Returns: undefined
+      }
+      vote_question: {
+        Args: { target_question_id: string; vote_delta: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

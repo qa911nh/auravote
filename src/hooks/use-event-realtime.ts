@@ -26,6 +26,19 @@ export function useEventRealtime({
   const setEventRef = useRef(setEvent);
   setEventRef.current = setEvent;
 
+  const refreshPollResults = useCallback(async () => {
+    const currentPolls = pollsRef.current;
+    if (currentPolls.length === 0) return;
+    const entries = await Promise.all(
+      currentPolls.map(async (poll) => [poll.id, await getPollResults(poll.id)] as const)
+    );
+    setPollResults((prev) => {
+      const next = { ...prev };
+      for (const [pollId, results] of entries) next[pollId] = results;
+      return next;
+    });
+  }, [setPollResults]);
+
   // Buffer question changes and flush every 15 seconds
   const questionBufferRef = useRef<
     Array<{ type: "INSERT" | "UPDATE" | "DELETE"; payload: any }>
@@ -59,6 +72,9 @@ export function useEventRealtime({
     if (!eventId) return;
 
     const intervalId = setInterval(flushQuestionBuffer, 5000);
+    const pollResultsIntervalId = setInterval(() => {
+      refreshPollResults().catch(() => {});
+    }, 5000);
 
     const channel = supabase
       .channel(`event-realtime-${eventId}`)
@@ -98,37 +114,6 @@ export function useEventRealtime({
       )
       .on(
         "postgres_changes" as any,
-        { event: "*", schema: "public", table: "poll_responses" },
-        async (payload: any) => {
-          const pollId = payload.new?.poll_id ?? payload.old?.poll_id;
-
-          if (!pollId) {
-            try {
-              await Promise.all(
-                pollsRef.current.map(async (poll) => {
-                  const results = await getPollResults(poll.id);
-                  setPollResults((prev) => ({ ...prev, [poll.id]: results }));
-                })
-              );
-            } catch {
-              // ignore
-            }
-            return;
-          }
-
-          const belongsToEvent = pollsRef.current.some((p) => p.id === pollId);
-          if (!belongsToEvent) return;
-
-          try {
-            const results = await getPollResults(pollId);
-            setPollResults((prev) => ({ ...prev, [pollId]: results }));
-          } catch {
-            // ignore
-          }
-        }
-      )
-      .on(
-        "postgres_changes" as any,
         { event: "UPDATE", schema: "public", table: "events", filter: `id=eq.${eventId}` },
         (payload: any) => {
           if (setEventRef.current) {
@@ -142,8 +127,9 @@ export function useEventRealtime({
 
     return () => {
       clearInterval(intervalId);
+      clearInterval(pollResultsIntervalId);
       flushQuestionBuffer(); // flush remaining on unmount
       supabase.removeChannel(channel);
     };
-  }, [eventId, setQuestions, setPolls, setPollResults, flushQuestionBuffer]);
+  }, [eventId, setQuestions, setPolls, setPollResults, flushQuestionBuffer, refreshPollResults]);
 }
