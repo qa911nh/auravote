@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createCommentData } from "./comment-data.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,13 +50,7 @@ Deno.serve(async (req) => {
     // Insert the comment with IP address
     const { data: question, error } = await supabase
       .from("questions")
-      .insert({
-        event_id,
-        text,
-        author_name: author_name || null,
-        is_approved: is_approved ?? true,
-        ip_address: clientIp,
-      })
+      .insert(createCommentData({ event_id, text, author_name, is_approved }, clientIp))
       .select()
       .single();
 
