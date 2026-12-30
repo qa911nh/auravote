@@ -15,6 +15,20 @@
       "when": 1798587302377,
       "tag": "0001_preserve_comment_votes_on_admin_update",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798592060679,
+      "tag": "0002_allow_negative_comment_votes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798592079289,
+      "tag": "0003_preserve_signed_totals_when_undoing_comment_upvote",
+      "breakpoints": true
     }
   ]
 }
