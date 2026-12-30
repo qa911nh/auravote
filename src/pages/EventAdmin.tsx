@@ -5,6 +5,7 @@ import { useAdmin } from "@/contexts/AdminContext";
 import CreatePollDialog from "@/components/CreatePollDialog";
 import CreateQuestionDialog from "@/components/CreateQuestionDialog";
 import Header from "@/components/Header";
+import AdminLoginGate from "@/components/AdminLoginGate";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -255,7 +256,8 @@ const EventAdmin = () => {
       <Header />
       <main className="mx-auto max-w-4xl px-6 py-8">
         {event.image_url && (
-          <div className="mb-4 w-full rounded-lg overflow-hidden border border-border">
+          <div className="relative mb-4 w-full rounded-lg overflow-hidden border border-border">
+            <AdminLoginGate label="Admin image" />
             <img
               src={event.image_url}
               alt={event.title}

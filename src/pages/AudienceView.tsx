@@ -3,6 +3,7 @@ import { useEventRealtime } from "@/hooks/use-event-realtime";
 import { useThrottledSort } from "@/hooks/use-throttled-sort";
 import { useParams } from "react-router-dom";
 import Header from "@/components/Header";
+import AdminLoginGate from "@/components/AdminLoginGate";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -282,7 +283,8 @@ const AudienceView = () => {
       <Header />
       <main className="mx-auto max-w-2xl px-6 pt-2 pb-2">
         {event.image_url &&
-        <div className="mb-2 w-full rounded-lg overflow-hidden border border-border">
+        <div className="relative mb-2 w-full rounded-lg overflow-hidden border border-border">
+            <AdminLoginGate label="Admin image" />
             <img
             src={event.image_url}
             alt={event.title}
